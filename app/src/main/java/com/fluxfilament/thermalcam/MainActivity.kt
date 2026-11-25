@@ -141,6 +141,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         const val PREF_CENTER = "centerSpot"
         const val PREF_VIDEO_COUNTS = "videoCounts"
         const val PREF_RJPEG = "radiometricJpeg"
+        const val PREF_DETAIL = "detail"
         const val CENTER_CHIP_MAX_FONT_SCALE = 1.6f
         const val REQUEST_COUNTS = 42
         const val REQUEST_CSV = 43
@@ -275,6 +276,10 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     private lateinit var settingsHeader: View
     private lateinit var paletteOptions: LinearLayout
     private lateinit var rotationOptions: LinearLayout
+    private lateinit var detailOptions: LinearLayout
+
+    /** How the picture is drawn on screen; the readings never depend on it. See [Smoothing]. */
+    private var detail = DetailMode.PIXELS
     private lateinit var emissivitySummary: TextView
     private lateinit var extremesSummary: TextView
     private lateinit var deltaSummary: TextView
@@ -630,6 +635,8 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         buildPaletteOptions()
         buildPaletteStrip()
         buildRotationOptions()
+        detail = prefs.getString(PREF_DETAIL, null)?.let { n -> DetailMode.entries.firstOrNull { it.name == n } } ?: DetailMode.PIXELS
+        buildDetailOptions()
         buildThemeOptions()
         measureAreas.setCount(prefs.getInt(PREF_AREAS, 0))
         restoreMeasurementConfig()
@@ -716,6 +723,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         settingsHeader = findViewById(R.id.settingsHeader)
         paletteOptions = findViewById(R.id.paletteOptions)
         rotationOptions = findViewById(R.id.rotationOptions)
+        detailOptions = findViewById(R.id.detailOptions)
         emissivitySummary = findViewById(R.id.emissivitySummary)
         extremesSummary = findViewById(R.id.extremesSummary)
         deltaSummary = findViewById(R.id.deltaSummary)
@@ -2275,6 +2283,46 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         recreate()
     }
 
+    private fun buildDetailOptions() {
+        detailOptions.removeAllViews()
+        listOf(
+            DetailMode.PIXELS to R.string.detail_pixels,
+            DetailMode.SMOOTH to R.string.detail_smooth,
+            DetailMode.EDGES to R.string.detail_edges,
+        ).forEachIndexed { index, (mode, label) ->
+            val selected = detail == mode
+            val option = TextView(this, null, 0, R.style.Ff_Mono).apply {
+                setText(label)
+                textSize = 12f
+                letterSpacing = 0.06f
+                gravity = Gravity.CENTER
+                minHeight = dp(48)
+                setBackgroundResource(if (selected) R.drawable.bg_opt_on else R.drawable.bg_opt)
+                if (selected) setTextColor(getColor(R.color.ff_accent))
+                isClickable = true
+                setOnClickListener {
+                    detail = mode
+                    prefs.edit().putString(PREF_DETAIL, mode.name).apply()
+                    buildDetailOptions()
+                }
+            }
+            detailOptions.addView(
+                option,
+                LinearLayout.LayoutParams(0, WRAP, 1f).apply { if (index > 0) marginStart = dp(8) },
+            )
+        }
+    }
+
+    /**
+     * The thermal picture as the screen draws it: as the sensor has it, enlarged smoothly,
+     * or enlarged with the visible photo's outlines. Read-only with respect to [frame].
+     */
+    private fun detailed(frame: ThermalFrame, thermal: Bitmap): Bitmap = when (detail) {
+        DetailMode.PIXELS -> thermal
+        DetailMode.SMOOTH -> compositor.smooth(thermal)
+        DetailMode.EDGES -> compositor.smooth(thermal).let { big -> compositor.composeEdges(frame, big) ?: big }
+    }
+
     private fun pickRotation(degrees: Int) {
         rotation = degrees
         spotMeter.rotation = degrees
@@ -2698,7 +2746,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
             showing != Screen.LIVE -> thermal
             renderer.fusion && band != null ->
                 compositor.composeFusion(frame, renderer.mask(frame, thermal, band)) ?: thermal
-            else -> compositor.compose(frame, thermal, blend) ?: thermal
+            else -> compositor.compose(frame, thermal, blend) ?: detailed(frame, thermal)
         }
         if (calibrating) {
             calibrating = false

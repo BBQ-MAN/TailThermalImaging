@@ -371,4 +371,9 @@
     <string name="state_rec">[REC]</string>
     <string name="row_rjpeg">Also save a radiometric JPEG</string>
     <string name="rjpeg_note">With each snapshot, a JPEG in FLIR\'s file layout (Pictures/Kelvinscope/radiometric) that exiftool, Thermimage and similar tools can read temperatures from. Not a full FLIR file: FLIR\'s own software may not open it.</string>
+    <string name="field_detail">Picture detail</string>
+    <string name="detail_pixels">PIXELS</string>
+    <string name="detail_smooth">SMOOTH</string>
+    <string name="detail_edges">+ OUTLINES</string>
+    <string name="detail_note">How the picture is drawn: as the sensor\'s 80×60 pixels, enlarged smoothly, or enlarged with the outlines of the visible photo on top. This changes the display only: every temperature, spot, area, line and marker is read from the sensor\'s own pixels, never from the enlarged picture.</string>
 </resources>

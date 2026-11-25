@@ -182,6 +182,60 @@ class Compositor {
 
     private val blockPaint = Paint()
 
+    private var smoothOut: Bitmap? = null
+    private var edgeLayer: Bitmap? = null
+    private var edgeOut: Bitmap? = null
+
+    /**
+     * [thermal] enlarged [SMOOTH_FACTOR] times with a bicubic filter, for the screen only
+     * (see [Smoothing]: nothing is measured from this picture). Reuses its bitmap
+     * between frames, like [compose] does.
+     */
+    fun smooth(thermal: Bitmap): Bitmap {
+        val w = thermal.width
+        val h = thermal.height
+        val pixels = IntArray(w * h)
+        thermal.getPixels(pixels, 0, w, 0, 0, w, h)
+        val big = Smoothing.bicubic(pixels, w, h, SMOOTH_FACTOR)
+        val out = smoothOut?.takeIf { it.width == w * SMOOTH_FACTOR && it.height == h * SMOOTH_FACTOR }
+            ?: Bitmap.createBitmap(w * SMOOTH_FACTOR, h * SMOOTH_FACTOR, Bitmap.Config.ARGB_8888).also { smoothOut = it }
+        out.setPixels(big, 0, out.width, 0, 0, out.width, out.height)
+        return out
+    }
+
+    /**
+     * [base] (already enlarged) with the outlines of the frame's visible photo laid over
+     * it, aligned with the same crop and offsets as [compose]; null when the frame has no
+     * usable photo. The thermal colours stay where the photo has no edge.
+     *
+     * This is a display aid and nothing more; it does not feed any reading. Outlining
+     * with a Sobel filter and adding light lines is a plain image operation, but it is
+     * close to what FLIR sells as MSX, which is patented; see docs/plus/decisions.md D-17
+     * before putting this in anything that is distributed.
+     */
+    fun composeEdges(frame: ThermalFrame, base: Bitmap): Bitmap? {
+        val jpeg = frame.jpeg ?: return null
+        val vis = decode(jpeg) ?: return null
+        val w = base.width
+        val h = base.height
+        val layer = edgeLayer?.takeIf { it.width == w && it.height == h }
+            ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { edgeLayer = it }
+        val canvas = Canvas(layer)
+        // Mid grey where the photo does not reach, so its border is not an outline of its own.
+        canvas.drawColor(android.graphics.Color.rgb(128, 128, 128))
+        paint.alpha = 255
+        canvas.drawBitmap(vis, placeVisible(vis, w, h), paint)
+        val photo = IntArray(w * h)
+        layer.getPixels(photo, 0, w, 0, 0, w, h)
+        val edges = Smoothing.sobel(IntArray(photo.size) { Smoothing.luma(photo[it]) }, w, h)
+        val colours = IntArray(w * h)
+        base.getPixels(colours, 0, w, 0, 0, w, h)
+        val out = edgeOut?.takeIf { it.width == w && it.height == h }
+            ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { edgeOut = it }
+        out.setPixels(Smoothing.overlayEdges(colours, edges), 0, w, 0, 0, w, h)
+        return out
+    }
+
     fun decodeVisible(frame: ThermalFrame): Bitmap? = frame.jpeg?.let { decode(it) }
 
     /**
@@ -259,6 +313,9 @@ class Compositor {
          * visible channel is being mixed in for.
          */
         const val OUTPUT_SCALE = 8
+
+        /** The enlargement of [smooth]: 80x60 becomes 320x240. */
+        const val SMOOTH_FACTOR = 4
 
         /**
          * The field-of-view crop, settled by lining the two layers up on the device

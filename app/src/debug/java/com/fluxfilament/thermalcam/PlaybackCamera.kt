@@ -18,6 +18,11 @@
 package com.fluxfilament.thermalcam
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import java.io.ByteArrayOutputStream
 import kotlin.concurrent.thread
 
 /**
@@ -51,9 +56,10 @@ class PlaybackCamera(
                     listener.onLog("Playback: no frames in assets/$DIR")
                     return@thread
                 }
+                val photo = visibleJpeg()
                 val frames = names.map { name ->
                     val d = RawCounts.decode(context.assets.open("$DIR/$name").use { it.readBytes() })
-                    ThermalFrame(d.width, d.height, d.raw, d.raw.min(), d.raw.max(), FrameStatus("{}"), null)
+                    ThermalFrame(d.width, d.height, d.raw, d.raw.min(), d.raw.max(), FrameStatus("{}"), photo)
                 }
                 listener.onLog("Playback: ${frames.size} frames from assets/$DIR (no camera attached)")
                 listener.onGeometry(SledInfo(frames[0].width, frames[0].height, "playback", true))
@@ -90,6 +96,38 @@ class PlaybackCamera(
 
     override fun stop() {
         running = false
+    }
+
+    /**
+     * A made-up visible photo of the same scene as tools/plus/make_playback_frames.py: light
+     * wall, dark outlines where the window, tray, cup and pipe are. Laid out for the app's
+     * default crop (0.77 of the frame, shifted by the default parallax), so that the
+     * outlines land on the same things in the thermal picture.
+     */
+    private fun visibleJpeg(): ByteArray {
+        val w = 640
+        val h = 480
+        val crop = Compositor.DEFAULT_FOV_RATIO
+        val left = w / 2f + Compositor.DEFAULT_PARALLAX * w - w * crop / 2f
+        val top = h / 2f - h * crop / 2f
+        fun x(px: Int) = left + px / 80f * w * crop
+        fun y(py: Int) = top + py / 60f * h * crop
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(Color.rgb(205, 200, 190))
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 5f
+            color = Color.rgb(40, 35, 30)
+        }
+        c.drawRect(x(4), y(4), x(26), y(34), line)          // window and its mullion
+        c.drawLine(x(15), y(4), x(15), y(34), line)
+        c.drawRect(x(8), y(40), x(30), y(49), line)         // tray
+        c.drawRect(x(46), y(24), x(68), y(46), line)        // cup
+        c.drawRect(x(0), y(50), x(80), y(56), line)         // pipe
+        val out = ByteArrayOutputStream()
+        bmp.compress(Bitmap.CompressFormat.JPEG, 88, out)
+        return out.toByteArray()
     }
 
     private companion object {

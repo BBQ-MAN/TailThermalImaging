@@ -371,4 +371,9 @@
     <string name="state_rec">[REC]</string>
     <string name="row_rjpeg">Enregistrer aussi un JPEG radiométrique</string>
     <string name="rjpeg_note">À chaque capture, un JPEG à la structure de fichier FLIR (Pictures/Kelvinscope/radiometric) dont exiftool, Thermimage et outils semblables peuvent lire les températures. Pas un fichier FLIR complet : le logiciel de FLIR peut ne pas l\'ouvrir.</string>
+    <string name="field_detail">Détail de l\'image</string>
+    <string name="detail_pixels">PIXELS</string>
+    <string name="detail_smooth">LISSÉ</string>
+    <string name="detail_edges">+ CONTOURS</string>
+    <string name="detail_note">Comment l\'image est dessinée : avec les 80×60 pixels du capteur, agrandie en douceur, ou agrandie avec les contours de la photo visible par-dessus. Cela ne change que l\'affichage : toutes les températures, points, zones, lignes et repères sont lus sur les pixels propres du capteur, jamais sur l\'image agrandie.</string>
 </resources>
