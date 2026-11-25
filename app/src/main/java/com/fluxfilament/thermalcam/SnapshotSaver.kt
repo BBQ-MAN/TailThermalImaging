@@ -95,7 +95,7 @@ object SnapshotSaver {
         var last: Exception? = null
         for ((collection, relative) in targets) {
             try {
-                writeEntry(context, collection, relative, name, mime, bytes)
+                writeEntry(context, collection, relative, name, mime) { it.write(bytes) }
                 return Result("$relative/$name")
             } catch (e: Exception) {
                 last = e
@@ -104,13 +104,37 @@ object SnapshotSaver {
         throw last ?: IllegalStateException("nowhere to save")
     }
 
+    /**
+     * A file too big to hold in memory - a video, a run of frames - copied into the
+     * media store. Videos go to Movies/Kelvinscope, a run of counts beside the other
+     * counts in Pictures/Kelvinscope/raw.
+     */
+    fun saveFile(context: Context, file: File, name: String, mime: String, video: Boolean): Result {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val base = context.getExternalFilesDir(if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_DOCUMENTS)
+                ?: throw IllegalStateException("no external storage available")
+            val dir = if (video) base else File(base, RAW)
+            dir.mkdirs()
+            val target = File(dir, name)
+            file.copyTo(target, overwrite = true)
+            return Result(target.absolutePath)
+        }
+        val (collection, relative) = if (video) {
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI to "${Environment.DIRECTORY_MOVIES}/$ALBUM"
+        } else {
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI to "${Environment.DIRECTORY_PICTURES}/$ALBUM/$RAW"
+        }
+        writeEntry(context, collection, relative, name, mime) { out -> file.inputStream().use { it.copyTo(out) } }
+        return Result("$relative/$name")
+    }
+
     private fun writeEntry(
         context: Context,
         collection: android.net.Uri,
         relative: String,
         name: String,
         mime: String,
-        bytes: ByteArray,
+        write: (java.io.OutputStream) -> Unit,
     ) {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
@@ -124,7 +148,7 @@ object SnapshotSaver {
         try {
             resolver.openOutputStream(uri).use { out ->
                 checkNotNull(out) { "MediaStore returned no output stream" }
-                out.write(bytes)
+                write(out)
             }
         } catch (e: Exception) {
             resolver.delete(uri, null, null)

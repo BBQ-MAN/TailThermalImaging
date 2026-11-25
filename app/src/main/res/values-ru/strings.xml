@@ -360,4 +360,13 @@
     <string name="lan_no_wifi">Сначала подключитесь к сети Wi-Fi. Раздача точки доступа с этого телефона не поддерживается.</string>
     <string name="lan_permission_denied">Для просмотра нужен доступ к локальной сети; в доступе отказано.</string>
     <string name="lan_qr_description">QR-код адреса просмотра</string>
+    <string name="row_video">Запись видео</string>
+    <string name="video_off">Нажмите, чтобы записать в MP4 то, что видно на экране, вместе с метками и значениями. То же делает долгое нажатие кнопки затвора.</string>
+    <string name="video_on">Идёт запись %1$d:%2$02d. Нажмите, чтобы остановить и сохранить.</string>
+    <string name="row_video_counts">Сохранять сырые отсчёты вместе с видео</string>
+    <string name="video_counts_note">Отсчёты датчика каждого кадра как 16-битные PGM в одном файле в Pictures/Kelvinscope/raw, чтобы позже можно было пересчитать температуры. Около 90 КБ в секунду.</string>
+    <string name="video_started">Запись началась</string>
+    <string name="video_saved">Видео сохранено · %1$s</string>
+    <string name="video_not_ready">Изображение ещё не на экране.</string>
+    <string name="state_rec">[ЗАП]</string>
 </resources>

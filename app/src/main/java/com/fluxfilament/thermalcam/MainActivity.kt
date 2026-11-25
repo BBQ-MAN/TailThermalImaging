@@ -55,6 +55,7 @@ import android.widget.Space
 import android.widget.TextView
 import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -138,6 +139,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         const val PREF_THEME = "theme"
         const val PREF_AREAS = "areaCount"
         const val PREF_CENTER = "centerSpot"
+        const val PREF_VIDEO_COUNTS = "videoCounts"
         const val CENTER_CHIP_MAX_FONT_SCALE = 1.6f
         const val REQUEST_COUNTS = 42
         const val REQUEST_CSV = 43
@@ -213,6 +215,11 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     private lateinit var camera: FlirOneCamera
 
     private var lan: LanController? = null
+
+    /** The video being recorded, if any; frames are drawn into it on the UI thread. */
+    private var recorder: VideoRecorder? = null
+    private var recordName = ""
+    private var recordCounts = false
 
     /** A debug build's recorded scene, standing in for the camera; see [startPlaybackIfAsked]. */
     private var playback: FrameSource? = null
@@ -909,6 +916,13 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         buildTimelapseOptions()
         findViewById<View>(R.id.rowOpenSnapshot).setOnClickListener { showGallery() }
         findViewById<View>(R.id.rowLan).setOnClickListener { toggleLan() }
+        findViewById<View>(R.id.rowVideo).setOnClickListener { toggleRecording() }
+        recordCounts = prefs.getBoolean(PREF_VIDEO_COUNTS, false)
+        findViewById<View>(R.id.rowVideoCounts).setOnClickListener {
+            recordCounts = !recordCounts
+            prefs.edit().putBoolean(PREF_VIDEO_COUNTS, recordCounts).apply()
+            refreshVideoSummary()
+        }
         findViewById<View>(R.id.rowExportCsv).setOnClickListener { pickCounts(REQUEST_CSV) }
         showLine = prefs.getBoolean(PREF_LINE, false)
         refreshLineSummary()
@@ -1002,6 +1016,11 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     private fun setUpLiveScreen() {
         findViewById<View>(R.id.shutterButton).setOnClickListener { saveSnapshot() }
+        // Hold the shutter to record, hold again to stop: no room on this row for a button.
+        findViewById<View>(R.id.shutterButton).setOnLongClickListener {
+            toggleRecording()
+            true
+        }
         blendTool.setOnClickListener { toggleOverlay() }
         mirrorTool.setOnClickListener { toggleMirror() }
         spotMinusButton.setOnClickListener { if (spotMeter.remove()) updateSpotCount() }
@@ -1114,6 +1133,11 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         val stamp: Int
         val colour: Int
         when {
+            recorder != null -> {
+                state = R.string.state_rec
+                stamp = R.drawable.bg_stamp_done
+                colour = R.color.ff_accent
+            }
             alarm.active && review == null -> {
                 state = R.string.state_alarm
                 stamp = R.drawable.bg_stamp_done
@@ -1460,6 +1484,119 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         if (!calibration.onActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data)
         }
+    }
+
+    // --- video -----------------------------------------------------------------------
+
+    private fun toggleRecording() {
+        if (recorder == null) startRecording() else stopRecording()
+    }
+
+    private fun startRecording() {
+        if (backStack.isNotEmpty() || screen != Screen.LIVE) {
+            backStack.clear()
+            show(Screen.LIVE)
+        }
+        val w = thermalView.width
+        val h = thermalView.height
+        if (w == 0 || h == 0) {
+            toast(getString(R.string.video_not_ready))
+            return
+        }
+        val (vw, vh) = VideoSize.of(w, h)
+        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+        recordName = "flir-$stamp"
+        try {
+            recorder = VideoRecorder(
+                File(cacheDir, "$recordName.mp4"), vw, vh,
+                if (recordCounts) File(cacheDir, "$recordName.pgm") else null,
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "recording could not start", e)
+            toast(getString(R.string.save_failed, e.message ?: e.javaClass.simpleName))
+            return
+        }
+        toast(getString(R.string.video_started))
+        refreshTopBar()
+        refreshVideoSummary()
+    }
+
+    /** Ends the recording and saves it, off the UI thread. */
+    private fun stopRecording() {
+        val r = recorder ?: return
+        recorder = null
+        val name = recordName
+        val withCounts = recordCounts
+        if (!isDestroyed) {
+            refreshTopBar()
+            refreshVideoSummary()
+        }
+        thread(name = "flir-save-video") {
+            val video = File(cacheDir, "$name.mp4")
+            val counts = File(cacheDir, "$name.pgm")
+            val message = try {
+                val failure = r.finish()
+                if (failure != null) throw failure
+                val saved = SnapshotSaver.saveFile(this, video, "$name.mp4", "video/mp4", video = true)
+                if (withCounts) SnapshotSaver.saveFile(this, counts, "$name.pgm", RawCounts.MIME, video = false)
+                getString(R.string.video_saved, saved.displayPath)
+            } catch (e: Exception) {
+                Log.e(TAG, "video save failed", e)
+                getString(R.string.save_failed, e.message ?: e.javaClass.simpleName)
+            } finally {
+                video.delete()
+                counts.delete()
+            }
+            runOnUiThread {
+                if (!isDestroyed) toast(message)
+                onLog(message)
+            }
+        }
+    }
+
+    /** One frame of what the view is showing, scaled to the video's size. UI thread. */
+    private fun recordFrame() {
+        val r = recorder ?: return
+        val vw = thermalView.width.toFloat()
+        val vh = thermalView.height.toFloat()
+        if (vw == 0f || vh == 0f) return
+        try {
+            r.frame { canvas ->
+                // The surface hands back a buffer with an earlier frame still in it; the view
+                // paints over the picture only, not over the well round it.
+                canvas.drawColor(getColor(R.color.ff_well))
+                canvas.scale(r.width / vw, r.height / vh)
+                thermalView.draw(canvas)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "recording frame failed", e)
+            stopRecording()
+        }
+    }
+
+    /** The frame's counts as a PGM after the last, with the time into the video in its header. */
+    private fun writeCounts(r: VideoRecorder, frame: ThermalFrame) {
+        r.frameCounts(
+            RawCounts.encode(
+                frame.width, frame.height, frame.raw, planck,
+                mapOf(
+                    "t_s" to String.format(Locale.US, "%.3f", r.elapsedMillis / 1000.0),
+                    "rotation" to viewRotation.toString(),
+                    "mirrored" to mirrored.toString(),
+                ),
+            ),
+        )
+    }
+
+    private fun refreshVideoSummary() {
+        val r = recorder
+        findViewById<TextView>(R.id.videoSummary).text = if (r == null) {
+            getString(R.string.video_off)
+        } else {
+            getString(R.string.video_on, r.elapsedSeconds / 60, r.elapsedSeconds % 60)
+        }
+        findViewById<TextView>(R.id.videoCountsSummary).setText(R.string.video_counts_note)
+        findViewById<Switch>(R.id.videoCountsSwitch).isChecked = recordCounts
     }
 
     // --- LAN viewer ------------------------------------------------------------------
@@ -2140,6 +2277,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     private fun refreshSummaries() {
         refreshLan()
+        refreshVideoSummary()
         languageSummary.text = languageName(AppLanguage.current(this, prefs))
         val eps = planck.emissivity
         val nearest = nearestPreset(eps)
@@ -2410,7 +2548,10 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
      */
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) stopLan()
+        if (!isChangingConfigurations) {
+            stopLan()
+            stopRecording()
+        }
     }
 
     private fun turnInterface(turn: Int) {
@@ -2434,6 +2575,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         tone?.release()
         tone = null
         stopLan()
+        stopRecording()
         super.onDestroy()
         camera.stop()
         playback?.stop()
@@ -2566,6 +2708,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         val areaMarks = if (showing == Screen.LIVE) areaLabels(frame) else emptyList()
         val lineMark = if (showing == Screen.LIVE) lineLabel(frame) else null
         val trendMark = if (showing == Screen.LIVE && spotLog != null && reviewing == null) trendSnapshot else null
+        recorder?.takeIf { recordCounts }?.let { writeCounts(it, frame) }
         if (lan != null) offerLan(frame, thermal, labels)
         val zone = if (showing == Screen.CALIBRATION) calibration.zoneCelsius(frame) else Double.NaN
         if (repaintPending.compareAndSet(false, true)) {
@@ -2577,6 +2720,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
                 thermalView.line = lineMark
                 thermalView.trend = trendMark
                 thermalView.setImage(bitmap, viewRotation, mirrored)
+                if (screen == Screen.LIVE) recordFrame()
                 if (screen == Screen.FOV) updateFovPreview(thermal)
                 if (screen == Screen.CALIBRATION) calibration.onFrame(thermal, viewRotation, mirrored, zone)
             }

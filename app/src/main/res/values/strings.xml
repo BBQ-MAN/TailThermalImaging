@@ -360,4 +360,13 @@
     <string name="lan_no_wifi">Connect to a Wi-Fi network first. Sharing a hotspot from this phone is not supported.</string>
     <string name="lan_permission_denied">The viewer needs access to the local network, which was refused.</string>
     <string name="lan_qr_description">QR code of the viewer\'s address</string>
+    <string name="row_video">Video recording</string>
+    <string name="video_off">Tap to record what the screen shows as an MP4, markers and readings included. Holding the shutter button does the same.</string>
+    <string name="video_on">Recording %1$d:%2$02d. Tap to stop and save.</string>
+    <string name="row_video_counts">Keep raw counts with the video</string>
+    <string name="video_counts_note">The sensor\'s counts of every frame as 16-bit PGMs in one file in Pictures/Kelvinscope/raw, so the temperatures can be worked out again later. About 90 KB a second.</string>
+    <string name="video_started">Recording started</string>
+    <string name="video_saved">Video saved · %1$s</string>
+    <string name="video_not_ready">The picture is not on screen yet.</string>
+    <string name="state_rec">[REC]</string>
 </resources>

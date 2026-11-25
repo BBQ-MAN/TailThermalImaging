@@ -70,8 +70,35 @@ object RawCounts {
         return out.toByteArray()
     }
 
-    fun decode(bytes: ByteArray): Decoded {
+    /**
+     * Every picture in [bytes]: a run of frames is written as PGMs one after another in
+     * one file, which is how netpbm and ImageMagick take a multi-image PGM too. A file
+     * of one picture gives a list of one; a cut-off last frame is left out.
+     */
+    fun decodeAll(bytes: ByteArray): List<Decoded> {
+        val frames = ArrayList<Decoded>()
         var at = 0
+        while (at < bytes.size) {
+            val (decoded, end) = decodeAt(bytes, at) ?: break
+            frames += decoded
+            at = end
+        }
+        if (frames.isEmpty()) throw IllegalArgumentException("not a binary PGM")
+        return frames
+    }
+
+    fun decode(bytes: ByteArray): Decoded = decodeAt(bytes, 0)?.first
+        ?: throw IllegalArgumentException("not a binary PGM")
+
+    /** One picture starting at [start], and where the next would begin; null if there is none whole. */
+    private fun decodeAt(bytes: ByteArray, start: Int): Pair<Decoded, Int>? = try {
+        decodeOne(bytes, start)
+    } catch (e: IllegalArgumentException) {
+        if (start == 0) throw e else null
+    }
+
+    private fun decodeOne(bytes: ByteArray, start: Int): Pair<Decoded, Int> {
+        var at = start
         val meta = linkedMapOf<String, String>()
         val tokens = mutableListOf<String>()
         fun line(): String {
@@ -100,7 +127,7 @@ object RawCounts {
         val raw = IntArray(width * height) {
             ((bytes[at + 2 * it].toInt() and 0xFF) shl 8) or (bytes[at + 2 * it + 1].toInt() and 0xFF)
         }
-        return Decoded(width, height, raw, meta)
+        return Decoded(width, height, raw, meta) to (at + width * height * 2)
     }
 
     /** Counts turned the way the picture was on screen, with the new width and height. */

@@ -360,4 +360,13 @@
     <string name="lan_no_wifi">Connectez-vous d\'abord à un réseau Wi-Fi. Le partage de connexion depuis ce téléphone n\'est pas pris en charge.</string>
     <string name="lan_permission_denied">La visionneuse a besoin d\'accéder au réseau local, ce qui a été refusé.</string>
     <string name="lan_qr_description">Code QR de l\'adresse de la visionneuse</string>
+    <string name="row_video">Enregistrement vidéo</string>
+    <string name="video_off">Touchez pour enregistrer en MP4 ce que montre l\'écran, repères et valeurs compris. Un appui long sur le déclencheur fait pareil.</string>
+    <string name="video_on">Enregistrement %1$d:%2$02d. Touchez pour arrêter et enregistrer.</string>
+    <string name="row_video_counts">Garder aussi les valeurs brutes</string>
+    <string name="video_counts_note">Les valeurs du capteur de chaque image en PGM 16 bits dans un fichier de Pictures/Kelvinscope/raw, pour recalculer les températures plus tard. Environ 90 Ko par seconde.</string>
+    <string name="video_started">Enregistrement commencé</string>
+    <string name="video_saved">Vidéo enregistrée · %1$s</string>
+    <string name="video_not_ready">L\'image n\'est pas encore à l\'écran.</string>
+    <string name="state_rec">[REC]</string>
 </resources>

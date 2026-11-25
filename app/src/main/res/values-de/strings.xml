@@ -358,4 +358,13 @@
     <string name="lan_no_wifi">Zuerst mit einem WLAN verbinden. Ein Hotspot dieses Telefons wird nicht unterstützt.</string>
     <string name="lan_permission_denied">Der Betrachter braucht Zugriff auf das lokale Netzwerk; er wurde verweigert.</string>
     <string name="lan_qr_description">QR-Code der Betrachter-Adresse</string>
+    <string name="row_video">Videoaufnahme</string>
+    <string name="video_off">Tippen, um das Bild samt Markierungen und Werten als MP4 aufzunehmen. Der Auslöser, lange gedrückt, tut dasselbe.</string>
+    <string name="video_on">Aufnahme läuft %1$d:%2$02d. Tippen zum Beenden und Speichern.</string>
+    <string name="row_video_counts">Rohwerte zum Video speichern</string>
+    <string name="video_counts_note">Die Sensorwerte jedes Bildes als 16-Bit-PGMs in einer Datei in Pictures/Kelvinscope/raw, damit sich die Temperaturen später neu berechnen lassen. Etwa 90 KB pro Sekunde.</string>
+    <string name="video_started">Aufnahme gestartet</string>
+    <string name="video_saved">Video gespeichert · %1$s</string>
+    <string name="video_not_ready">Das Bild ist noch nicht auf dem Bildschirm.</string>
+    <string name="state_rec">[REC]</string>
 </resources>

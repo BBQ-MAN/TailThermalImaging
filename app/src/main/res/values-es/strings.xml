@@ -360,4 +360,13 @@
     <string name="lan_no_wifi">Conéctese primero a una red Wi-Fi. No se admite compartir una zona Wi-Fi desde este teléfono.</string>
     <string name="lan_permission_denied">El visor necesita acceso a la red local, que fue denegado.</string>
     <string name="lan_qr_description">Código QR de la dirección del visor</string>
+    <string name="row_video">Grabación de vídeo</string>
+    <string name="video_off">Toque para grabar en MP4 lo que muestra la pantalla, con marcas y lecturas. Mantener pulsado el obturador hace lo mismo.</string>
+    <string name="video_on">Grabando %1$d:%2$02d. Toque para detener y guardar.</string>
+    <string name="row_video_counts">Guardar también los valores crudos</string>
+    <string name="video_counts_note">Los valores del sensor de cada fotograma como PGM de 16 bits en un archivo en Pictures/Kelvinscope/raw, para recalcular las temperaturas después. Unos 90 KB por segundo.</string>
+    <string name="video_started">Grabación iniciada</string>
+    <string name="video_saved">Vídeo guardado · %1$s</string>
+    <string name="video_not_ready">La imagen aún no está en pantalla.</string>
+    <string name="state_rec">[REC]</string>
 </resources>

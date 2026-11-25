@@ -360,4 +360,13 @@
     <string name="lan_no_wifi">Ligue-se primeiro a uma rede Wi-Fi. Partilhar um ponto de acesso a partir deste telemóvel não é suportado.</string>
     <string name="lan_permission_denied">O visualizador precisa de acesso à rede local, que foi recusado.</string>
     <string name="lan_qr_description">Código QR do endereço do visualizador</string>
+    <string name="row_video">Gravação de vídeo</string>
+    <string name="video_off">Toque para gravar em MP4 o que o ecrã mostra, com marcas e leituras. Manter premido o obturador faz o mesmo.</string>
+    <string name="video_on">A gravar %1$d:%2$02d. Toque para parar e guardar.</string>
+    <string name="row_video_counts">Guardar também os valores brutos</string>
+    <string name="video_counts_note">Os valores do sensor de cada fotograma como PGM de 16 bits num ficheiro em Pictures/Kelvinscope/raw, para recalcular as temperaturas depois. Cerca de 90 KB por segundo.</string>
+    <string name="video_started">Gravação iniciada</string>
+    <string name="video_saved">Vídeo guardado · %1$s</string>
+    <string name="video_not_ready">A imagem ainda não está no ecrã.</string>
+    <string name="state_rec">[REC]</string>
 </resources>
