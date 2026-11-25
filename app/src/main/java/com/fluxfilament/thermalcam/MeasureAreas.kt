@@ -16,8 +16,25 @@
  */
 package com.fluxfilament.thermalcam
 
-/** A measurement area in fractions of the sensor frame, like a spot's position. */
-data class Area(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+/** What an [Area]'s outline is: the box itself, or the ellipse inscribed in it. */
+enum class AreaShape { RECT, ELLIPSE }
+
+/**
+ * A measurement area in fractions of the sensor frame, like a spot's position.
+ *
+ * [emissivity] is the area's own, for a part made of something other than what the
+ * rest of the picture is; null follows the global setting. [name] replaces the
+ * "A1" tag on screen and on the card when it is not blank.
+ */
+data class Area(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+    val shape: AreaShape = AreaShape.RECT,
+    val emissivity: Double? = null,
+    val name: String = "",
+) {
     val width: Float get() = right - left
     val height: Float get() = bottom - top
 }
@@ -26,7 +43,7 @@ data class Area(val left: Float, val top: Float, val right: Float, val bottom: F
 data class AreaStats(val maxRaw: Int, val minRaw: Int, val meanRaw: Double, val pixels: Int)
 
 /**
- * Up to [MAX] rectangles, each reporting Max, Min and the mean of what is inside.
+ * Up to [MAX] rectangles and ellipses, each reporting Max, Min and the mean of what is inside.
  *
  * A spot answers "how hot is this point"; an area answers "how hot does it get
  * anywhere on this part", which is the question for a heatsink, a radiator or a
@@ -56,7 +73,7 @@ class MeasureAreas {
         val a = areas.getOrNull(index) ?: return
         val left = (a.left + du).coerceIn(0f, 1f - a.width)
         val top = (a.top + dv).coerceIn(0f, 1f - a.height)
-        replace(index, Area(left, top, left + a.width, top + a.height))
+        replace(index, a.copy(left = left, top = top, right = left + a.width, bottom = top + a.height))
     }
 
     /**
@@ -67,7 +84,20 @@ class MeasureAreas {
         val a = areas.getOrNull(index) ?: return
         val right = u.coerceIn(a.left + MIN_SIZE, 1f)
         val bottom = v.coerceIn(a.top + MIN_SIZE, 1f)
-        replace(index, Area(a.left, a.top, right, bottom))
+        replace(index, a.copy(right = right, bottom = bottom))
+    }
+
+    /** Sets what is not geometry: the outline, the area's own emissivity (null: global) and its name. */
+    fun configure(index: Int, shape: AreaShape, emissivity: Double?, name: String) {
+        val a = areas.getOrNull(index) ?: return
+        replace(
+            index,
+            a.copy(
+                shape = shape,
+                emissivity = emissivity?.coerceIn(Planck.MIN_EMISSIVITY, Planck.MAX_EMISSIVITY),
+                name = name.trim().take(MAX_NAME).trimEnd(),
+            ),
+        )
     }
 
     private fun replace(index: Int, area: Area) {
@@ -75,7 +105,8 @@ class MeasureAreas {
     }
 
     companion object {
-        const val MAX = 3
+        const val MAX = 6
+        const val MAX_NAME = 12
 
         /** Small enough to be dragged with a finger, big enough to hold a few pixels. */
         const val MIN_SIZE = 0.08f
@@ -84,11 +115,15 @@ class MeasureAreas {
             Area(0.35f, 0.35f, 0.65f, 0.65f),
             Area(0.08f, 0.10f, 0.33f, 0.40f),
             Area(0.67f, 0.60f, 0.92f, 0.90f),
+            Area(0.08f, 0.60f, 0.33f, 0.90f, AreaShape.ELLIPSE),
+            Area(0.67f, 0.10f, 0.92f, 0.40f, AreaShape.ELLIPSE),
+            Area(0.38f, 0.70f, 0.62f, 0.95f, AreaShape.ELLIPSE),
         )
 
         /**
-         * Statistics over the pixels whose centres fall inside [area]. Never empty: an
-         * area narrower than a pixel still reads the pixel under its middle.
+         * Statistics over the pixels whose centres fall inside [area] - inside the
+         * ellipse for [AreaShape.ELLIPSE]. Never empty: an area narrower than a pixel,
+         * or an ellipse that holds no pixel centre, still reads the pixel under its middle.
          */
         fun stats(raw: IntArray, width: Int, height: Int, area: Area): AreaStats {
             var x0 = kotlin.math.ceil(area.left * width - 0.5f).toInt().coerceIn(0, width - 1)
@@ -107,14 +142,28 @@ class MeasureAreas {
             var min = Int.MAX_VALUE
             var sum = 0L
             var n = 0
+            val ellipse = area.shape == AreaShape.ELLIPSE
+            val cx = (area.left + area.right) / 2f
+            val cy = (area.top + area.bottom) / 2f
+            val rx = area.width / 2f
+            val ry = area.height / 2f
             for (y in y0..y1) {
                 for (x in x0..x1) {
+                    if (ellipse) {
+                        val dx = ((x + 0.5f) / width - cx) / rx
+                        val dy = ((y + 0.5f) / height - cy) / ry
+                        if (dx * dx + dy * dy > 1f) continue
+                    }
                     val v = raw[y * width + x]
                     if (v > max) max = v
                     if (v < min) min = v
                     sum += v
                     n++
                 }
+            }
+            if (n == 0) {
+                val v = raw[((cy * height).toInt().coerceIn(0, height - 1)) * width + (cx * width).toInt().coerceIn(0, width - 1)]
+                return AreaStats(v, v, v.toDouble(), 1)
             }
             return AreaStats(max, min, sum.toDouble() / n, n)
         }

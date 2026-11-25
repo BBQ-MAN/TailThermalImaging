@@ -32,7 +32,7 @@ import sys
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'src', 'main', 'res')
 FOLDERS = {
     'en': 'values', 'ru': 'values-ru', 'de': 'values-de',
-    'es': 'values-es', 'fr': 'values-fr', 'pt': 'values-pt',
+    'es': 'values-es', 'fr': 'values-fr', 'ko': 'values-ko', 'pt': 'values-pt',
 }
 
 

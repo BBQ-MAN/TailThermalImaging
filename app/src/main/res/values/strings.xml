@@ -342,4 +342,12 @@
     <string name="shift_description">Layer alignment across, fixed for the camera</string>
     <string name="fov_turn_divider">Turn the divider</string>
     <string name="timelapse_too_short">Time-lapse not saved: fewer than two frames</string>
+    <string name="center_chip">CTR</string>
+    <string name="center_description">Centre spot: a reading at the exact middle of the picture</string>
+    <string name="edit_spot_title">Spot %1$d</string>
+    <string name="edit_area_title">Area %1$d</string>
+    <string name="edit_name_hint">Name (empty: the number)</string>
+    <string name="edit_shape_rect">Rectangle</string>
+    <string name="edit_shape_ellipse">Ellipse</string>
+    <string name="edit_emissivity_hint">Emissivity (empty: the overall one)</string>
 </resources>

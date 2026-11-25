@@ -5,3 +5,9 @@
 - **D-01 앱 이름·ID.** 앱 이름 `Kelvinscope+`(`app_name` 문자열 한 곳, 6개 언어 파일), applicationId `kr.bbqman.kelvinscope`. 코드 패키지(`com.fluxfilament.thermalcam`)는 그대로 둔다: upstream 병합이 쉽고, 설치 ID와는 무관하다. 되돌리기: strings의 app_name, build.gradle.kts의 applicationId.
 - **D-02 재생 소스는 debug 소스셋.** `PlaybackCamera`는 `app/src/debug`에만 있고 MainActivity가 리플렉션으로 찾는다. release APK에는 클래스도 프레임도 없다. 추가로 `FLAG_DEBUGGABLE`을 확인한다. 이유: BuildConfig 없이 release를 깨끗하게 유지. 되돌리기: 해당 디렉터리 삭제 + MainActivity의 `startPlaybackIfAsked`.
 - **D-03 버전.** `0.3.0-plus.1`, versionCode 5.
+- **D-04 중심 칩과 큰 글꼴.** 라이브 화면 하단 줄(최소·잠금·ε·중심·최대)은 글꼴 배율 200%에서 폭이 모자라 최대값이 잘린다. 배율 1.6 초과면 `중심` 칩을 숨긴다(저장된 켜짐 상태는 유지). 되돌리기: `CENTER_CHIP_MAX_FONT_SCALE`. 같은 화면의 최소/최대 값 높이 잘림(upstream에도 있던 고정 48dp)은 최소 높이로 고쳤다.
+- **D-05 측정 영역 6개·모양.** 영역 최대 3→6개(사각형+타원 합산), 기본 배치는 1–3번 사각형, 4–6번 타원. 이름(12자)·모양·영역별 방사율은 영역을 탭하면 뜨는 대화상자에서 바꾸고 SharedPreferences에 저장한다(위치는 upstream처럼 저장 안 함). 영역별 방사율은 최대·평균·최소 읽기에만 쓰고, 비워 두면 전체 방사율을 따른다.
+- **D-06 최고·최저 표시 기본 켜짐**(`PREF_EXTREMES` 기본값 true). 이미 설정을 저장한 사용자는 그대로.
+- **D-07 중심 측정점.** 번호가 있는 1번 점과 별개인 고정 표식 "C"(카메라의 중앙 4픽셀 평균). 드래그·이름 편집 대상이 아니다. 기본 1번 점도 중앙이라 겹쳐 보일 수 있다.
+- **D-08 온도 기록 CSV.** 기존 12개 열은 그대로 두고 뒤에 `center`와 `area1..6_max/mean/min` 19열을 덧붙였다.
+- **D-09 한국어.** 번역은 하위 에이전트가 작성했고 원어민 검수 전이다. 진단 화면의 "Log"는 "로그", 온도 기록은 "온도 기록"으로 구분했다.

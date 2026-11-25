@@ -41,10 +41,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Switch
@@ -134,6 +137,8 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         const val INSULATION_OUT_FROM_C = -30
         const val PREF_THEME = "theme"
         const val PREF_AREAS = "areaCount"
+        const val PREF_CENTER = "centerSpot"
+        const val CENTER_CHIP_MAX_FONT_SCALE = 1.6f
         const val REQUEST_COUNTS = 42
         const val REQUEST_CSV = 43
         const val REVIEW_REFRESH_MS = 120L
@@ -334,7 +339,9 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     /** Max/Min markers on the live picture. Read on the camera thread. */
     @Volatile
-    private var showExtremes = false
+    private var showExtremes = true
+    private var showCenter = false
+    private lateinit var centerChip: TextView
     private lateinit var fovSummary: TextView
     private lateinit var logSummary: TextView
 
@@ -610,6 +617,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         buildRotationOptions()
         buildThemeOptions()
         measureAreas.setCount(prefs.getInt(PREF_AREAS, 0))
+        restoreMeasurementConfig()
         buildAreaOptions()
         buildPresetRows()
         buildMaterialRows()
@@ -677,6 +685,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         rangeHighValue = findViewById(R.id.rangeHighValue)
         lockButton = findViewById(R.id.lockButton)
         emissivityChip = findViewById(R.id.emissivityChip)
+        centerChip = findViewById(R.id.centerChip)
         bottomBar = findViewById(R.id.bottomBar)
         blendTool = findViewById(R.id.blendTool)
         blendIcon = findViewById(R.id.blendIcon)
@@ -852,7 +861,8 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         findViewById<View>(R.id.languageBack).setOnClickListener { handleBack() }
         findViewById<View>(R.id.rowLanguage).setOnClickListener { go(Screen.LANGUAGE) }
         findViewById<View>(R.id.rowEmissivity).setOnClickListener { go(Screen.EMISSIVITY) }
-        showExtremes = prefs.getBoolean(PREF_EXTREMES, false)
+        showExtremes = prefs.getBoolean(PREF_EXTREMES, true)
+        showCenter = prefs.getBoolean(PREF_CENTER, false)
         refreshExtremesSummary()
         isothermC = if (prefs.contains(PREF_ISOTHERM)) prefs.getInt(PREF_ISOTHERM, 0) else null
         findViewById<SeekBar>(R.id.isothermSeek).apply {
@@ -995,6 +1005,99 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         findViewById<View>(R.id.rangeLowButton).setOnClickListener { openSheet(SheetTarget.LOW) }
         findViewById<View>(R.id.rangeHighButton).setOnClickListener { openSheet(SheetTarget.HIGH) }
         lockButton.setOnClickListener { toggleLock() }
+        centerChip.setOnClickListener {
+            showCenter = !showCenter
+            prefs.edit().putBoolean(PREF_CENTER, showCenter).apply()
+            updateCenterChip()
+        }
+        updateCenterChip()
+        // The row has no room for a third chip once the font is about double size,
+        // and the Min/Max figures at its ends matter more; see docs/plus/decisions.md D-04.
+        if (resources.configuration.fontScale > CENTER_CHIP_MAX_FONT_SCALE) centerChip.visibility = View.GONE
+        thermalView.onSpotTapped = { index -> runOnUiThread { editSpot(index) } }
+        thermalView.onAreaTapped = { index -> runOnUiThread { editArea(index) } }
+    }
+
+    private fun updateCenterChip() {
+        centerChip.setBackgroundResource(if (showCenter) R.drawable.bg_tool_on else R.drawable.bg_tool)
+        centerChip.setTextColor(getColor(if (showCenter) R.color.ff_accent2 else R.color.ff_text))
+    }
+
+    /** Name for spot [index]: a short tag that replaces its number on screen and on the card. */
+    private fun editSpot(index: Int) {
+        val spot = spotMeter.positions().getOrNull(index) ?: return
+        val name = nameField(spot.name)
+        android.app.AlertDialog.Builder(this)
+            .setTitle(getString(R.string.edit_spot_title, index + 1))
+            .setView(dialogColumn(name))
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                spotMeter.rename(index, name.text.toString())
+                prefs.edit().putString("spot${index}_name", spotMeter.positions()[index].name).apply()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Name, outline and own emissivity for area [index]. */
+    private fun editArea(index: Int) {
+        val area = measureAreas.positions().getOrNull(index) ?: return
+        val name = nameField(area.name)
+        val shapes = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        val rect = RadioButton(this).apply { setText(R.string.edit_shape_rect); id = View.generateViewId() }
+        val ellipse = RadioButton(this).apply { setText(R.string.edit_shape_ellipse); id = View.generateViewId() }
+        shapes.addView(rect)
+        shapes.addView(ellipse)
+        shapes.check(if (area.shape == AreaShape.ELLIPSE) ellipse.id else rect.id)
+        val emissivity = EditText(this).apply {
+            hint = getString(R.string.edit_emissivity_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            area.emissivity?.let { setText(dec(it, 2)) }
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(getString(R.string.edit_area_title, index + 1))
+            .setView(dialogColumn(name, shapes, emissivity))
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val shape = if (shapes.checkedRadioButtonId == ellipse.id) AreaShape.ELLIPSE else AreaShape.RECT
+                // A comma is a decimal point to half the keyboards.
+                val e = emissivity.text.toString().replace(',', '.').toDoubleOrNull()
+                measureAreas.configure(index, shape, e, name.text.toString())
+                saveAreaConfig(index)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun nameField(current: String) = EditText(this).apply {
+        hint = getString(R.string.edit_name_hint)
+        setText(current)
+        filters = arrayOf(android.text.InputFilter.LengthFilter(MeasureAreas.MAX_NAME))
+        setSingleLine()
+    }
+
+    private fun dialogColumn(vararg views: View) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(24), dp(8), dp(24), 0)
+        views.forEach { addView(it) }
+    }
+
+    private fun saveAreaConfig(index: Int) {
+        val a = measureAreas.positions().getOrNull(index) ?: return
+        prefs.edit().putString("area${index}_shape", a.shape.name)
+            .putString("area${index}_emis", a.emissivity?.toString() ?: "")
+            .putString("area${index}_name", a.name).apply()
+    }
+
+    /** Names, outlines and emissivities the user set, put back after the counts are restored. */
+    private fun restoreMeasurementConfig() {
+        for (i in 0 until measureAreas.count) {
+            val shape = prefs.getString("area${i}_shape", null)?.let { n -> AreaShape.entries.firstOrNull { it.name == n } }
+                ?: continue
+            measureAreas.configure(
+                i, shape, prefs.getString("area${i}_emis", "")?.toDoubleOrNull(),
+                prefs.getString("area${i}_name", "") ?: "",
+            )
+        }
+        for (i in 0 until spotMeter.count) spotMeter.rename(i, prefs.getString("spot${i}_name", "") ?: "")
     }
 
     private fun refreshTopBar() {
@@ -1786,9 +1889,10 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     /** Each area's readings, worked out on the camera thread with the frame in hand. */
     private fun areaLabels(frame: ThermalFrame): List<AreaLabel> {
-        val calibration = planck
+        val overall = planck
         return measureAreas.positions().mapIndexed { index, area ->
             val st = MeasureAreas.stats(frame, area)
+            val calibration = area.emissivity?.let { overall.copy(emissivity = it) } ?: overall
             AreaLabel(
                 area, index + 1,
                 getString(
@@ -1796,7 +1900,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
                     "${dec(calibration.rawToCelsius(st.maxRaw))}°C",
                     "${dec(calibration.rawToCelsius(st.meanRaw.roundToInt()))}°C",
                     "${dec(calibration.rawToCelsius(st.minRaw))}°C",
-                ),
+                ) + (area.emissivity?.let { "\nε " + dec(it, 2) } ?: ""),
             )
         }
     }
@@ -2819,6 +2923,12 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
             System.currentTimeMillis(), spots,
             calibration.rawToCelsius(e.hotRaw), calibration.rawToCelsius(e.coldRaw),
             calibration.emissivity,
+            center = if (showCenter) calibration.rawToCelsius(frame.center) else Double.NaN,
+            areas = measureAreas.positions().map { area ->
+                val st = MeasureAreas.stats(frame, area)
+                val c = area.emissivity?.let { calibration.copy(emissivity = it) } ?: calibration
+                Triple(c.rawToCelsius(st.maxRaw), c.rawToCelsius(st.meanRaw.roundToInt()), c.rawToCelsius(st.minRaw))
+            },
         )
         if (added) {
             trendBuffer.add(calibration.rawToCelsius(e.hotRaw), calibration.rawToCelsius(e.coldRaw), spots)
@@ -2860,9 +2970,16 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
             } else {
                 reading
             }
-            SpotLabel(spot.u, spot.v, index + 1, text)
-        }
+            SpotLabel(spot.u, spot.v, index + 1, text, spot.name)
+        } + centerLabel(frame)
     }
+
+    /** The pinned centre reading, when switched on: the camera's own four-pixel centre average. */
+    private fun centerLabel(frame: ThermalFrame): List<SpotLabel> =
+        if (!showCenter) emptyList()
+        else listOf(
+            SpotLabel(0.5f, 0.5f, 0, "${dec(planck.rawToCelsius(frame.center))}°C", name = "C", fixed = true),
+        )
 
     private fun refreshLineSummary() {
         lineSummary.text = getString(if (showLine) R.string.line_on else R.string.line_off)

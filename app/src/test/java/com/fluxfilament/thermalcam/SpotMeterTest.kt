@@ -116,4 +116,15 @@ class SpotMeterTest {
         assertEquals(2, meter.count)
         assertEquals(Spot(0.5f, 0.5f), meter.positions()[0])
     }
+
+    @Test
+    fun aNameSurvivesDraggingAndBlankGoesBackToTheNumber() {
+        val m = SpotMeter().apply { setCount(2) }
+        m.rename(1, "  Bearing housing X  ")
+        m.move(1, 0.3f, 0.4f)
+        assertEquals("Bearing hous", m.positions()[1].name)
+        assertEquals(0.3f, m.positions()[1].u, 1e-6f)
+        m.rename(1, " ")
+        assertEquals("", m.positions()[1].name)
+    }
 }

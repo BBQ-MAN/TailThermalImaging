@@ -342,4 +342,12 @@
     <string name="shift_description">Alinhamento transversal das camadas, fixo para a câmera</string>
     <string name="fov_turn_divider">Girar a linha divisória</string>
     <string name="timelapse_too_short">Time-lapse não salvo: menos de dois quadros</string>
+    <string name="center_chip">CEN</string>
+    <string name="center_description">Ponto central: uma leitura exatamente no meio da imagem</string>
+    <string name="edit_spot_title">Ponto %1$d</string>
+    <string name="edit_area_title">Área %1$d</string>
+    <string name="edit_name_hint">Nome (vazio: o número)</string>
+    <string name="edit_shape_rect">Retângulo</string>
+    <string name="edit_shape_ellipse">Elipse</string>
+    <string name="edit_emissivity_hint">Emissividade (vazio: a geral)</string>
 </resources>

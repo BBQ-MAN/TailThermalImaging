@@ -36,13 +36,13 @@ import java.util.Locale
  * attachBaseContext, the way the theme is.
  *
  * Lint's AppBundleLocaleChanges is about Play's split APKs, which leave out the
- * languages a phone was not set to; this app ships as one APK with all six.
+ * languages a phone was not set to; this app ships as one APK with all seven.
  */
 @SuppressLint("AppBundleLocaleChanges")
 object AppLanguage {
 
     /** The languages there are strings for, in the order the picker lists them. */
-    val TAGS = listOf("en", "de", "es", "fr", "pt", "ru")
+    val TAGS = listOf("en", "de", "es", "fr", "ko", "pt", "ru")
 
     private const val PREF = "language"
 

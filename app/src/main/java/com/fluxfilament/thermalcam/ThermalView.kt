@@ -28,8 +28,21 @@ import android.view.MotionEvent
 import android.view.View
 import kotlin.math.hypot
 
-/** One spot as the view needs it: where it sits, its number, and what it reads. */
-class SpotLabel(val u: Float, val v: Float, val number: Int, val text: String)
+/**
+ * One spot as the view needs it: where it sits, its number, and what it reads. A
+ * [name] replaces the number as its tag; a [fixed] spot (the centre mark) is not
+ * one of the draggable, nameable ones and the view leaves it alone when touched.
+ */
+class SpotLabel(
+    val u: Float,
+    val v: Float,
+    val number: Int,
+    val text: String,
+    val name: String = "",
+    val fixed: Boolean = false,
+) {
+    val tag: String get() = name.ifBlank { number.toString() }
+}
 
 /**
  * The measuring line: its ends, the readings to print beside it, and the profile
@@ -45,7 +58,9 @@ class LineLabel(
 )
 
 /** A measurement area with its readings, one line per figure. */
-class AreaLabel(val area: Area, val number: Int, val text: String)
+class AreaLabel(val area: Area, val number: Int, val text: String) {
+    val tag: String get() = area.name.ifBlank { "A$number" }
+}
 
 /** A Max or Min marker on the picture; not draggable, it follows the scene. */
 class ExtremeLabel(val u: Float, val v: Float, val hot: Boolean, val text: String)
@@ -86,6 +101,20 @@ class ThermalView @JvmOverloads constructor(
     var onLineMoved: ((Int, Float, Float) -> Unit)? = null
 
     /** An area dragged by its body: index and the move in sensor fractions. */
+    /** A touch that went down and up on a spot or an area without dragging it: edit its name. */
+    var onSpotTapped: ((Int) -> Unit)? = null
+    var onAreaTapped: ((Int) -> Unit)? = null
+
+    private val touchSlop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+    private var downX = 0f
+    private var downY = 0f
+    private var downAt = 0L
+
+    private fun isTap(event: MotionEvent) =
+        hypot(event.x - downX, event.y - downY) < touchSlop &&
+            event.eventTime - downAt < android.view.ViewConfiguration.getLongPressTimeout() &&
+            event.actionMasked == MotionEvent.ACTION_UP
+
     var onAreaMoved: ((Int, Float, Float) -> Unit)? = null
 
     /** An area's corner handle dragged to a point in sensor fractions. */
@@ -300,7 +329,7 @@ class ThermalView @JvmOverloads constructor(
         val taken = ArrayList<Box>()
         for (spot in spots) {
             anchorInLabel(bmp, spot.u, spot.v)
-            taken += glyphs.labelBoxes(point[0], point[1], spot.number, spot.text, viewInLabel)
+            taken += glyphs.labelBoxes(point[0], point[1], spot.tag, spot.text, viewInLabel)
         }
         for (mark in extremes) {
             anchorInLabel(bmp, mark.u, mark.v)
@@ -338,7 +367,7 @@ class ThermalView @JvmOverloads constructor(
             taken += box
         }
         for ((i, label) in areas.withIndex()) {
-            val lines = ("A${label.number}\n" + label.text).split('\n')
+            val lines = ("${label.tag}\n" + label.text).split('\n')
             val box = LabelPlacement.areaBlock(
                 frames[i], glyphs.blockWidth(lines, areaTextPaint), glyphs.blockHeight(lines, areaTextPaint),
                 gap, within, taken, frames, ends,
@@ -485,8 +514,13 @@ class ThermalView @JvmOverloads constructor(
 
     private fun drawArea(canvas: Canvas, bmp: Bitmap, label: AreaLabel) {
         mapArea(bmp, label.area, areaRect)
-        canvas.drawRect(areaRect, areaShadow)
-        canvas.drawRect(areaRect, areaPaint)
+        if (label.area.shape == AreaShape.ELLIPSE) {
+            canvas.drawOval(areaRect, areaShadow)
+            canvas.drawOval(areaRect, areaPaint)
+        } else {
+            canvas.drawRect(areaRect, areaShadow)
+            canvas.drawRect(areaRect, areaPaint)
+        }
         handlePoint(bmp, label.area, point)
         canvas.drawCircle(point[0], point[1], 5f * density, areaShadow)
         canvas.drawCircle(point[0], point[1], 5f * density, handlePaint)
@@ -515,7 +549,7 @@ class ThermalView @JvmOverloads constructor(
         canvas.save()
         canvas.rotate(-labelRotation.toFloat(), x, y)
         boundsInLabelFrame(x, y, labelBounds)
-        glyphs.drawLabels(canvas, x, y, spot.number, spot.text, labelBounds)
+        glyphs.drawLabels(canvas, x, y, spot.tag, spot.text, labelBounds)
         canvas.restore()
     }
 
@@ -538,6 +572,9 @@ class ThermalView @JvmOverloads constructor(
         val bmp = bitmap ?: return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+                downAt = event.eventTime
                 dragging = nearestSpot(bmp, event.x, event.y)
                 if (dragging < 0) {
                     draggingLineEnd = pickLineEnd(bmp, event.x, event.y)
@@ -575,12 +612,17 @@ class ThermalView @JvmOverloads constructor(
                     return true
                 }
                 if (draggingArea >= 0) {
-                    reportAreaDrag(bmp, event.x, event.y)
+                    val tapped = draggingArea
+                    if (isTap(event)) {
+                        onAreaTapped?.invoke(tapped)
+                    } else {
+                        reportAreaDrag(bmp, event.x, event.y)
+                    }
                     draggingArea = -1
                     return true
                 }
                 if (dragging < 0) return false
-                reportMove(bmp, event.x, event.y)
+                if (isTap(event)) onSpotTapped?.invoke(dragging) else reportMove(bmp, event.x, event.y)
                 dragging = -1
                 return true
             }
@@ -635,12 +677,19 @@ class ThermalView @JvmOverloads constructor(
         }
         for (index in areas.indices.reversed()) {
             mapArea(bmp, areas[index].area, areaRect)
-            if (areaRect.contains(viewX, viewY)) {
+            if (areaRect.contains(viewX, viewY) && (areas[index].area.shape == AreaShape.RECT || insideOval(areaRect, viewX, viewY))) {
                 draggingArea = index
                 resizingArea = false
                 return
             }
         }
+    }
+
+    /** Whether ([x], [y]) is inside the ellipse inscribed in [box]; a rotated view's box is still axis-aligned. */
+    private fun insideOval(box: RectF, x: Float, y: Float): Boolean {
+        val dx = (x - box.centerX()) / (box.width() / 2f)
+        val dy = (y - box.centerY()) / (box.height() / 2f)
+        return dx * dx + dy * dy <= 1f
     }
 
     private fun reportAreaDrag(bmp: Bitmap, viewX: Float, viewY: Float) {
@@ -670,6 +719,7 @@ class ThermalView @JvmOverloads constructor(
         var best = -1
         var bestDistance = reach
         for ((index, spot) in spots.withIndex()) {
+            if (spot.fixed) continue
             point[0] = spot.u * bmp.width
             point[1] = spot.v * bmp.height
             matrix.mapPoints(point)

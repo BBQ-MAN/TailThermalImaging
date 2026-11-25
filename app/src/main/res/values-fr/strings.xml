@@ -342,4 +342,12 @@
     <string name="shift_description">Alignement transversal des calques, fixe pour la caméra</string>
     <string name="fov_turn_divider">Tourner la ligne de séparation</string>
     <string name="timelapse_too_short">Time-lapse non enregistré : moins de deux images</string>
+    <string name="center_chip">CTR</string>
+    <string name="center_description">Point central : une mesure exactement au milieu de l\'image</string>
+    <string name="edit_spot_title">Point %1$d</string>
+    <string name="edit_area_title">Zone %1$d</string>
+    <string name="edit_name_hint">Nom (vide : le numéro)</string>
+    <string name="edit_shape_rect">Rectangle</string>
+    <string name="edit_shape_ellipse">Ellipse</string>
+    <string name="edit_emissivity_hint">Émissivité (vide : la générale)</string>
 </resources>

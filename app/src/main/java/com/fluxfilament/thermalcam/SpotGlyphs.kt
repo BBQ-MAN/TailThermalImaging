@@ -98,8 +98,8 @@ class SpotGlyphs(private val unit: Float) {
      * from there - which is not the same rectangle as the view's own once the phone is
      * turned.
      */
-    fun drawLabels(canvas: Canvas, x: Float, y: Float, number: Int, reading: String, bounds: RectF) {
-        val text = number.toString()
+    fun drawLabels(canvas: Canvas, x: Float, y: Float, tag: String, reading: String, bounds: RectF) {
+        val text = tag
         val at = layOutLabels(x, y, text, reading, bounds)
         draw(canvas, reading, at[0], at[1], textPaint, textShadow)
         draw(canvas, text, at[2], at[3], numberPaint, numberShadow)
@@ -109,8 +109,8 @@ class SpotGlyphs(private val unit: Float) {
      * What a spot takes up - crosshair, reading, number - for laying the blocks of
      * areas and the line out around it. Same arguments as [drawLabels].
      */
-    fun labelBoxes(x: Float, y: Float, number: Int, reading: String, bounds: RectF): List<Box> {
-        val text = number.toString()
+    fun labelBoxes(x: Float, y: Float, tag: String, reading: String, bounds: RectF): List<Box> {
+        val text = tag
         val at = layOutLabels(x, y, text, reading, bounds)
         val r = radius * 1.7f
         return listOf(

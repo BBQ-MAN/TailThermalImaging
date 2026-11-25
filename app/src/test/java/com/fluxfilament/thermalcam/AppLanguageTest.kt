@@ -23,7 +23,7 @@ class AppLanguageTest {
 
     @Test
     fun eachLanguageIsNamedInItself() = assertEquals(
-        listOf("English", "Deutsch", "Español", "Français", "Português", "Русский"),
+        listOf("English", "Deutsch", "Español", "Français", "한국어", "Português", "Русский"),
         AppLanguage.TAGS.map { AppLanguage.nativeName(it) },
     )
 }

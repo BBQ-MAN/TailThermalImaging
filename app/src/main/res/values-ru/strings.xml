@@ -342,4 +342,12 @@
     <string name="shift_description">Совмещение слоёв поперёк, постоянное для камеры</string>
     <string name="fov_turn_divider">Повернуть границу</string>
     <string name="timelapse_too_short">Таймлапс не сохранён: меньше двух кадров</string>
+    <string name="center_chip">ЦЕНТР</string>
+    <string name="center_description">Центральная точка: показание точно в середине кадра</string>
+    <string name="edit_spot_title">Точка %1$d</string>
+    <string name="edit_area_title">Область %1$d</string>
+    <string name="edit_name_hint">Название (пусто: номер)</string>
+    <string name="edit_shape_rect">Прямоугольник</string>
+    <string name="edit_shape_ellipse">Эллипс</string>
+    <string name="edit_emissivity_hint">Излучательная способность (пусто: общая)</string>
 </resources>

@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 한국어. values/strings.xml의 기계 보조 번역이며 원어민 검수 전입니다. values/에 문자열을 추가하면 여기에도 추가해야 합니다. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Which language numbers and dates are formatted for: the one these strings are in. -->
+    <string name="number_locale" translatable="false" tools:ignore="Untranslatable">ko</string>
+    <string name="app_name">Kelvinscope+</string>
+    <string name="thermal_view_description">실시간 열화상 영상</string>
+
+    <!-- live screen -->
+    <string name="state_live">[LIVE]</string>
+    <string name="state_calibrating">[보정 중]</string>
+    <string name="state_no_camera">[카메라 없음]</string>
+    <string name="state_waiting">[대기 중]</string>
+    <string name="geometry">%1$d×%2$d · LEPTON %3$s</string>
+    <string name="geometry_short">%1$d×%2$d</string>
+    <string name="geometry_unknown">해상도 알 수 없음</string>
+    <string name="align_label">정렬 %1$s</string>
+    <string name="align_description">거리별 레이어 정렬</string>
+    <string name="mix_label">혼합 %1$d %%</string>
+    <string name="mix_description">가시광 레이어 비율</string>
+    <string name="scale_min">최소</string>
+    <string name="scale_max">최대</string>
+    <string name="scale_low_description">온도 범위 하한</string>
+    <string name="scale_high_description">온도 범위 상한</string>
+    <string name="lock_locked_description">온도 범위가 고정되었습니다. 탭하면 자동으로 돌아갑니다</string>
+    <string name="lock_auto_description">온도 범위가 장면을 따라갑니다. 탭하면 고정합니다</string>
+    <string name="emissivity_chip">ε %1$s</string>
+    <string name="degrees_short">%1$s°</string>
+    <string name="settings_description">설정</string>
+    <string name="blend_description">가시광 합성 모드</string>
+    <string name="mirror_description">영상 좌우 반전</string>
+    <string name="mirror_label">반전</string>
+    <string name="shutter_description">스냅샷 저장</string>
+    <string name="spot_minus_description">측정점 삭제</string>
+    <string name="spot_plus_description">측정점 추가</string>
+
+    <!-- blend modes, as they appear under the tool icon -->
+    <string name="blend_thermal">IR</string>
+    <string name="blend_mix">IR %1$d</string>
+    <string name="blend_visible">VIS</string>
+
+    <!-- scale sheet -->
+    <string name="sheet_low">하한</string>
+    <string name="sheet_high">상한</string>
+    <string name="sheet_celsius">%1$d °C</string>
+    <string name="sheet_other_low">하한 %1$d °C</string>
+    <string name="sheet_other_high">상한 %1$d °C</string>
+    <string name="sheet_fixed">[고정]</string>
+    <string name="sheet_will_fix">조절하면 온도 범위가 고정됩니다</string>
+    <string name="sheet_done">완료</string>
+    <string name="close">닫기</string>
+    <string name="back">뒤로</string>
+
+    <!-- settings -->
+    <string name="settings_title">설정</string>
+    <string name="section_image">영상</string>
+    <string name="field_palette">팔레트</string>
+    <string name="field_rotation">영상 회전</string>
+    <string name="rotation_option">%1$d°</string>
+    <string name="section_measurement">측정</string>
+    <string name="row_emissivity">방사율</string>
+    <string name="emissivity_summary">ε %1$s · %2$s</string>
+    <string name="emissivity_custom">직접 입력값</string>
+    <string name="section_alignment">카메라 정렬</string>
+    <string name="row_fov">화각(FOV)</string>
+    <string name="fov_summary">%1$s · 기본값 0.77</string>
+    <string name="align_note">거리별 레이어 오프셋(정렬)은 화각 옆에서 설정하며, 가시광 합성이 켜져 있을 때는 메인 화면에서도 설정할 수 있습니다.</string>
+    <string name="section_calibration">보정</string>
+    <string name="row_calibration">보정</string>
+    <string name="stamp_wip">[작업 중]</string>
+    <string name="section_diagnostics">진단</string>
+    <string name="row_log">로그</string>
+    <string name="log_summary">%1$s fps · FFC %2$d · 재동기화 %3$d</string>
+    <string name="log_summary_idle">스트림 중지됨</string>
+    <string name="stamp_design">[F&amp;F DESIGN]</string>
+
+    <!-- emissivity screen -->
+    <string name="emissivity_title">방사율</string>
+    <string name="emissivity_current">현재 값</string>
+    <string name="emissivity_big">ε %1$s</string>
+    <string name="emissivity_surface">%1$s 표면</string>
+    <string name="emissivity_own">직접 입력값</string>
+    <string name="section_gloss">표면 광택</string>
+    <string name="preset_matte">무광</string>
+    <string name="preset_matte_examples">페인트, 벽돌, 목재, 플라스틱, 피부</string>
+    <string name="preset_semi_matte">반무광</string>
+    <string name="preset_semi_matte_examples">희미한 광택</string>
+    <string name="preset_semi_gloss">반광택</string>
+    <string name="preset_semi_gloss_examples">뚜렷한 광택</string>
+    <string name="preset_gloss">유광</string>
+    <string name="preset_gloss_examples">강한 광택: 표면에 주변이 비칩니다</string>
+    <string name="stamp_default">[기본]</string>
+    <string name="preset_metal">연마 금속</string>
+    <string name="preset_metal_note">0.30 미만에서는 표면이 방출하는 에너지보다 반사하는 에너지가 많아, 보정 과정에서 센서 노이즈가 증폭됩니다. 측정값을 신뢰할 수 없습니다.</string>
+    <string name="stamp_unreliable">[신뢰 불가]</string>
+    <string name="section_why">중요한 이유</string>
+    <string name="why_header_eps">ε</string>
+    <string name="why_header_hot">고온부</string>
+    <string name="why_note">같은 물체를 같은 카메라로 측정하고 ε만 바꾼 결과입니다. 물체가 실내보다 뜨거울수록 오차가 커집니다.</string>
+    <string name="section_recommendation">권장 설정</string>
+    <string name="recommendation">표면을 모르면 0.95로 두세요. 일상의 대부분 표면은 무광입니다. 광택 금속은 절연 테이프나 무광 테이프를 붙이고 그 위에서 측정하세요.</string>
+
+    <!-- field of view screen -->
+    <string name="fov_title">화각</string>
+    <string name="fov_reset">초기화</string>
+    <string name="fov_value">FOV</string>
+    <string name="fov_default">기본값 0.77</string>
+    <string name="fov_note">선을 물체의 가장자리로 끈 다음, 가장자리가 선 양쪽에서 맞을 때까지 FOV와 정렬을 조절하세요. 카메라에 따라 필요하면 이동으로 다른 축을 보정합니다. 선이 회전하여 이를 나타냅니다.</string>
+    <string name="fov_tag_thermal">IR</string>
+    <string name="fov_tag_visible">가시광</string>
+    <string name="fov_split_description">카메라 비교 분할선</string>
+    <string name="fov_description">화각</string>
+
+    <!-- calibration screen -->
+    <string name="calibration_title">보정</string>
+    <string name="unit_celsius">°C</string>
+    <string name="consts_section">카메라 상수</string>
+    <string name="consts_built_in_status">내장: 이 앱을 개발할 때 사용한 기기</string>
+    <string name="consts_imported_status">%1$s 스냅샷에서 가져옴 · %2$s</string>
+    <string name="consts_values">R1 %1$s · B %2$s · F %3$s\nO %4$s · R2 %5$s\n윈도우 %6$s (%7$s °C) · 공기 %8$s °C</string>
+    <string name="consts_note">FLIR ONE은 기기마다 고유한 상수가 있어, 다른 기기의 상수를 쓰면 측정값이 수 도씩 어긋납니다. 이 앱을 개발할 때 사용한 카메라가 아니라면, 공식 FLIR ONE 앱으로 사진을 저장한 뒤 여기서 선택하세요.</string>
+    <string name="consts_import">스냅샷에서 가져오기</string>
+    <string name="consts_built_in">내장</string>
+    <string name="consts_msg_same">이 스냅샷의 상수가 현재 상수와 같습니다. 변경된 내용이 없습니다.</string>
+    <string name="consts_msg_applied">상수를 불러왔습니다. 이전 상수로 측정한 값이므로 보정과 측정값이 초기화되었습니다.</string>
+    <string name="consts_msg_applied_clean">상수를 불러왔습니다.</string>
+    <string name="consts_msg_not_flir">이 파일에는 FLIR 방사 측정 데이터가 없습니다. 공식 FLIR ONE 앱으로 저장한 JPEG이어야 하며, 다시 압축하거나 편집한 파일은 사용할 수 없습니다.</string>
+    <string name="consts_msg_read_failed">파일을 읽지 못했습니다: %1$s</string>
+    <string name="consts_msg_pip">이 스냅샷의 FLIR 가시광 합성 정렬: Real2IR %1$.4f · 오프셋 %2$s, %3$s px (%4$d×%5$d 기준)</string>
+    <string name="calib_section_correction">측정값 보정</string>
+    <string name="calib_none">없음</string>
+    <string name="calib_summary_none">보정 없음</string>
+    <string name="calib_none_sub">카메라 상수만으로 계산한 측정값을 그대로 사용합니다.</string>
+    <string name="calib_shift">%1$s °C</string>
+    <string name="calib_linear">×%1$s %2$s °C</string>
+    <string name="calib_applied_sub">%1$s · %2$s 적용</string>
+    <string name="calib_section_measure">기준 측정</string>
+    <string name="calib_live_note">프레임 안쪽 평균, ε 0.96, 보정 없음</string>
+    <string name="calib_reference">기준</string>
+    <string name="calib_ref_ice">얼음\n0 °C</string>
+    <string name="calib_ref_boiling">끓는 물\n100 °C</string>
+    <string name="calib_ref_custom">접촉식\n온도계</string>
+    <string name="calib_ref_ice_short">얼음</string>
+    <string name="calib_ref_boiling_short">끓는 물</string>
+    <string name="calib_ref_custom_short">사용자 기준</string>
+    <string name="calib_custom_prompt">접촉식 온도계로 잰 온도</string>
+    <string name="calib_note_ice">냉동실에서 막 꺼낸 얼음이 아니라 물이 섞인 녹는 얼음을 사용하세요. 저은 뒤 2분 정도 기다립니다. 프레임 전체가 얼음물 표면을 향하게 하세요.</string>
+    <string name="calib_note_boiling">물이 세게 끓고 있어야 합니다. 카메라를 옆으로 하여 수증기를 피해 잡으세요. 렌즈에 결로가 생기면 측정이 틀어집니다. 100 °C는 해수면 기준이며, 고도가 약 300 m 높아질 때마다 1도 정도 낮아집니다.</string>
+    <string name="calib_note_custom">같은 시점에 접촉식 온도계로 온도를 잰, ε 0.95~0.96 정도의 무광 표면(물, 절연 테이프, 페인트)이 필요합니다.</string>
+    <string name="calib_measure">측정 · 3초</string>
+    <string name="calib_measuring">측정 중… %1$d / %2$d</string>
+    <string name="calib_no_camera">카메라를 연결하세요</string>
+    <string name="calib_section_points">측정값</string>
+    <string name="calib_points_empty">아직 없습니다. 측정 한 번으로 오프셋을, 30 °C 이상 떨어진 기준 두 개로 오프셋과 기울기를 구합니다.</string>
+    <string name="calib_point">%1$s %2$s °C → 측정값 %3$s °C</string>
+    <string name="calib_point_sub">차이 %1$s °C · 편차 %2$s °C</string>
+    <string name="calib_remove_point">측정 삭제</string>
+    <string name="calib_apply">적용</string>
+    <string name="calib_reset">초기화</string>
+    <string name="calib_msg_restarted">측정 중 카메라가 셔터를 닫아 처음부터 다시 시작했습니다.</string>
+    <string name="calib_msg_unsteady">편차 %1$s °C: 카메라나 물이 움직였습니다. 측정은 기록되었지만 다시 측정하는 것이 좋습니다.</string>
+    <string name="calib_msg_bad_custom">기준 온도를 입력하세요.</string>
+    <string name="calib_msg_no_points">먼저 측정하세요.</string>
+    <string name="calib_msg_too_close">기준 간 차이가 30 °C 미만이라 기울기가 부정확해집니다. 기준 하나만 사용하거나 더 멀리 떨어진 기준을 사용하세요.</string>
+    <string name="calib_msg_too_steep">기울기가 ×%1$s로 ±10 %% 범위를 벗어났습니다. 측정 중 하나가 잘못되었을 가능성이 높습니다.</string>
+    <string name="calib_msg_too_far">이 보정을 적용하면 측정값이 %1$s °C 변하며, 10 °C를 넘습니다. 측정이 잘못되었을 가능성이 높으니 기준과 ε을 확인하세요.</string>
+    <string name="calib_msg_applied">모든 측정값에 보정을 적용했습니다.</string>
+    <string name="calib_msg_reset">보정을 초기화했습니다.</string>
+    <string name="calib_section_howto">작동 방식</string>
+    <string name="calib_howto">이 기능은 실험실 보정이 아니라 간이 점검입니다. 실제 보정은 기준 흑체로 수행합니다. 카메라 없이도 온도를 알 수 있는 대상, 즉 녹는 얼음, 끓는 물, 접촉식 온도계와 카메라를 비교합니다.\n\n측정은 영상 중앙 프레임 안쪽의 평균을 3초 동안 구하며, ε 0.96(물)이고 현재 보정은 적용하지 않습니다. 기준이 하나면 모든 측정값이 평행 이동합니다. 얼음과 끓는 물처럼 30 °C 이상 떨어진 기준 두 개가 있으면 기울기도 구합니다.\n\n측정값을 10 °C 넘게 바꾸는 보정은 거부됩니다. 그렇게 큰 차이는 거의 항상 측정 실패를 뜻하기 때문입니다. 카메라 상수는 그대로 유지되며, 보정은 언제든 초기화할 수 있습니다.</string>
+    <string name="card_correction">보정 %1$s</string>
+
+    <!-- log screen -->
+    <string name="log_title">로그</string>
+    <string name="stat_frame">프레임</string>
+    <string name="stat_lepton">Lepton</string>
+    <string name="stat_stream">스트림</string>
+    <string name="stat_ffc">FFC</string>
+    <string name="stat_resync">재동기화</string>
+    <string name="stat_scene">장면, °C</string>
+    <string name="stat_none">—</string>
+    <string name="stat_fps">%1$s fps</string>
+    <string name="stat_scene_range">%1$s…%2$s</string>
+
+    <!-- snapshots -->
+    <!-- The blend modes as a card spells them out. The live screen can label the
+         button "IR" because a lit-up icon sits beside it and the picture is right
+         there; a card is read on its own, months later, by someone who was not
+         holding the camera. -->
+    <string name="card_blend_thermal">IR 전용</string>
+    <string name="card_blend_mix">IR + VIS %1$d %%</string>
+    <string name="card_blend_visible">가시광 전용</string>
+    <!-- On a card, beside the palette: the colours are pinned to a window the user
+         set, not to the scene. Without it the same colour means something different
+         in every picture. -->
+    <string name="card_range_fixed">고정</string>
+    <string name="saved_to">스냅샷 저장됨 · %1$s</string>
+    <string name="save_failed">저장하지 못했습니다: %1$s</string>
+    <string name="nothing_to_save">프레임 없음</string>
+
+    <!-- figures in layouts, kept here so their decimal separator follows the language -->
+    <string name="fov_res_thermal">IR %1$d×%2$d</string>
+    <string name="fov_res_visible">VIS %1$d×%2$d</string>
+    <string name="fov_res_thermal_none">IR —</string>
+    <string name="fov_res_visible_none">VIS —</string>
+    <string name="why_eps_1">0.92</string>
+    <string name="why_hot_1">36.7 °C</string>
+    <string name="why_eps_2">0.61</string>
+    <string name="why_hot_2">43.3 °C</string>
+    <string name="why_eps_3">0.27</string>
+    <string name="why_hot_3">65.9 °C</string>
+    <!-- Under the palette choice: what the selected one is good and bad at. -->
+    <string name="palette_hint_grayscale">그레이스케일: 색 없이 명암으로만 표시합니다. 온도를 읽거나 오래 관찰할 때 적합하지만, 작은 고온부는 놓치기 쉽습니다.</string>
+    <string name="palette_hint_iron">아이언: 검정에서 빨강을 거쳐 흰색으로 변하며, 달궈진 금속과 비슷합니다. 고온부가 눈에 띄어 배선이나 과열 점검에 알맞지만, 저온 쪽 구분은 약합니다.</string>
+    <string name="palette_hint_rainbow">레인보우: 온도당 색 수가 가장 많습니다. 작은 차이와 온도 기울기가 잘 보이지만, 실제로 없는 경계가 그려지기도 합니다.</string>
+    <string name="palette_hint_arctic">아크틱: 온도 범위 대부분이 파란색 계열입니다. 건물의 저온부, 외풍, 열교 찾기에 적합하며, 뜨거운 물체에는 맞지 않습니다.</string>
+    <string name="palette_hint_lava">라바: 검정에서 빨강 계열을 거쳐 흰색으로 변합니다. 배관, 히터, 레인지 같은 고온 영역을 한눈에 읽을 수 있으며, 저온 쪽 대비는 낮습니다.</string>
+    <string name="row_extremes">최고/최저 표시</string>
+    <string name="extremes_on">켜짐: 가장 뜨거운 곳과 가장 차가운 곳을 영상에 표시합니다. 탭하면 끕니다.</string>
+    <string name="extremes_off">꺼짐. 탭하면 가장 뜨거운 곳과 가장 차가운 곳을 영상에 표시합니다.</string>
+    <string name="empty_not_plugged">카메라를 찾을 수 없습니다. FLIR ONE을 USB-C 포트에 연결하고 버튼으로 전원을 켜세요.</string>
+    <string name="empty_no_permission">카메라는 연결되어 있지만 앱이 접근할 수 없습니다. 여기를 탭하여 USB 접근을 허용하세요.</string>
+    <string name="empty_waiting">카메라가 연결되었으며 영상을 기다리는 중입니다. 30초 안에 아무것도 표시되지 않으면 카메라를 뽑았다가 다시 연결하세요.</string>
+    <string name="empty_stopped">카메라가 영상 전송을 멈췄습니다. 뽑았다가 다시 연결하세요. 자세한 내용은 설정 → 로그에 있습니다.</string>
+    <string name="row_spot_log">온도 기록</string>
+    <string name="spot_log_off">꺼짐. 탭하면 모든 측정점과 최대·최소 온도를 초당 한 번씩 CSV 파일에 기록합니다.</string>
+    <plurals name="spot_log_on">
+        <item quantity="other">기록 중 · %1$d행. 탭하면 중지하고 저장합니다.</item>
+    </plurals>
+    <string name="spot_log_started">측정점 온도를 기록하고 있습니다. 파일을 저장하려면 설정에서 중지하세요.</string>
+    <string name="spot_log_saved">기록 저장됨 · %1$s</string>
+    <string name="spot_log_empty">기록된 내용이 없습니다. 수신된 프레임이 없습니다.</string>
+    <string name="row_isotherm">등온선</string>
+    <string name="isotherm_on">%1$s °C보다 높은 곳은 모두 초록색으로 표시합니다.</string>
+    <string name="field_theme">테마</string>
+    <string name="theme_dark">다크</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_system">시스템</string>
+    <string name="palette_chip_description">%1$s 팔레트</string>
+    <string name="field_areas">측정 영역</string>
+    <string name="areas_note">영상 위의 사각형으로, 안쪽의 최대·최소·평균 온도를 표시합니다. 끌어서 이동하고, 모서리 점을 끌어서 크기를 조절합니다.</string>
+    <string name="area_readings">최대 %1$s\n평균 %2$s\n최소 %3$s</string>
+    <string name="areas_off">끔</string>
+    <string name="state_review">[스냅샷]</string>
+    <string name="row_open_snapshot">스냅샷 열기</string>
+    <string name="open_snapshot_note">Pictures/Kelvinscope/raw에서 .pgm 파일을 선택하면 다시 측정할 수 있습니다. 측정점, 영역, 팔레트, 방사율을 모두 적용할 수 있습니다. 뒤로를 누르면 카메라로 돌아갑니다.</string>
+    <string name="review_started">스냅샷을 열었습니다. 방사율 %1$s로 저장된 파일입니다. 뒤로를 누르면 카메라로 돌아갑니다.</string>
+    <string name="review_failed">스냅샷을 열지 못했습니다: %1$s</string>
+    <string name="isotherm_off">꺼짐. 슬라이더로 지정한 온도보다 높거나 낮은 곳, 또는 두 온도 사이를 초록색으로 표시합니다.</string>
+    <string name="isotherm_on_below">%1$s °C보다 낮은 곳은 모두 초록색으로 표시합니다.</string>
+    <string name="isotherm_on_between">%1$s °C에서 %2$s °C 사이는 모두 초록색으로 표시합니다.</string>
+    <string name="isotherm_mode_above">이상</string>
+    <string name="isotherm_mode_below">이하</string>
+    <string name="isotherm_mode_between">범위</string>
+    <string name="isotherm_upper_description">등온선 구간의 상한</string>
+    <string name="row_alarm">경보</string>
+    <string name="alarm_off">꺼짐. 가장 뜨거운 곳이 한계를 넘거나 가장 차가운 곳이 한계 아래로 내려가면 경보음이 울립니다.</string>
+    <string name="alarm_on_max">가장 뜨거운 곳이 %1$s °C 이상인 동안 경보음이 울립니다.</string>
+    <string name="alarm_on_min">가장 차가운 곳이 %1$s °C 이하인 동안 경보음이 울립니다.</string>
+    <string name="alarm_mode_off">끔</string>
+    <string name="alarm_mode_max">최대 ≥</string>
+    <string name="alarm_mode_min">최소 ≤</string>
+    <string name="state_alarm">[경보]</string>
+    <string name="row_delta">측정점 1과의 차이</string>
+    <string name="delta_on">켜짐: 다른 모든 측정점에 측정점 1보다 얼마나 뜨겁거나 차가운지 Δ로도 표시합니다. 탭하면 끕니다.</string>
+    <string name="delta_off">꺼짐. 탭하면 다른 모든 측정점에 측정점 1과의 차이를 표시합니다.</string>
+    <string name="row_export_csv">스냅샷을 CSV로 내보내기</string>
+    <string name="export_csv_note">.pgm 파일을 선택하면 영상의 행마다 한 줄씩, °C 단위 온도가 스프레드시트용으로 Download/Kelvinscope에 저장됩니다.</string>
+    <string name="csv_saved">표 저장됨 · %1$s</string>
+    <string name="section_materials">재질별</string>
+    <string name="materials_note">일반적인 값이며, 실제 표면은 마감과 오염에 따라 수 백분의 일 정도 다를 수 있습니다. 탭하면 적용합니다.</string>
+    <string name="material_skin">사람 피부</string>
+    <string name="material_water">물</string>
+    <string name="material_tape">검은색 절연 테이프</string>
+    <string name="material_paint">페인트(모든 색)</string>
+    <string name="material_brick">벽돌</string>
+    <string name="material_paper">종이, 판지</string>
+    <string name="material_concrete">콘크리트</string>
+    <string name="material_glass">유리(표면 기준, 카메라에는 불투명)</string>
+    <string name="material_plastic">플라스틱, PVC, 고무</string>
+    <string name="material_plaster">석고, 석고보드</string>
+    <string name="material_pcb">솔더 마스크가 입혀진 회로 기판</string>
+    <string name="material_wood">목재</string>
+    <string name="material_steel_oxidised">산화된 강철</string>
+    <string name="material_copper_oxidised">산화된 구리</string>
+    <string name="material_aluminium_anodised">아노다이징 알루미늄</string>
+    <string name="section_reflected">반사 온도</string>
+    <string name="reflected_value">%1$s °C</string>
+    <string name="reflected_note">표면이 바라보며 되비치는 주변의 온도입니다. 실내에서는 실온(기본 22 °C)으로 두세요. 실외 열린 하늘 아래에서는 훨씬 낮아 영하인 경우도 많습니다. ε이 낮을수록 영향이 커집니다.</string>
+    <string name="card_reflected">반사 %1$s °C</string>
+    <string name="row_line">측정선</string>
+    <string name="line_on">켜짐: 선을 따라 최대·평균·최소를 표시하고, 영상 아래에 라인 프로파일 그래프를 표시합니다. 양 끝을 끌어 조절하세요. 탭하면 끕니다.</string>
+    <string name="line_off">꺼짐. 탭하면 배관이나 라디에이터를 따라 최대·평균·최소를 읽는 선과 라인 프로파일 그래프를 표시합니다.</string>
+    <string name="row_moisture">결로·곰팡이 위험</string>
+    <string name="moisture_off">꺼짐. 실내 온도와 습도를 입력하면 습기가 생길 만큼 차가운 표면을 파란색으로 표시합니다.</string>
+    <string name="moisture_on_condensation">이슬점 %1$s °C: 이 온도 이하로 물이 응결되는 표면을 파란색으로 표시합니다.</string>
+    <string name="moisture_on_mould">이슬점 %1$s °C. 표면 근처 공기가 80 %%에 이르러 곰팡이가 자랄 수 있는 %2$s °C 이하의 표면을 파란색으로 표시합니다.</string>
+    <string name="moisture_mode_off">끔</string>
+    <string name="moisture_air">실내 공기 %1$s °C</string>
+    <string name="moisture_rh">상대 습도 %1$d %%</string>
+    <string name="moisture_air_description">실내 공기 온도</string>
+    <string name="moisture_rh_description">실내 상대 습도</string>
+    <string name="moisture_mode_condensation">결로 100 %</string>
+    <string name="moisture_mode_mould">곰팡이 80 %</string>
+    <string name="card_iso_above">초록 > %1$s °C</string>
+    <string name="card_iso_below">초록 &lt; %1$s °C</string>
+    <string name="card_iso_between">초록 %1$s…%2$s °C</string>
+    <string name="card_moisture">파랑: %1$d %% RH ≤ %2$s °C (공기 %3$s °C, %4$d %%)</string>
+    <string name="row_insulation">단열(열 지수)</string>
+    <string name="insulation_off">꺼짐. 실내와 실외 온도를 입력하면 실내 열을 충분히 유지하지 못하는 벽면을 자홍색으로 표시합니다. 몇 시간 동안 몇 도 이상의 온도 차가 필요합니다.</string>
+    <string name="insulation_on">실외에서 실내까지의 온도 구간 중 %1$d %% 미만인 벽면, 즉 %2$s °C 이하인 곳을 자홍색으로 표시합니다.</string>
+    <string name="insulation_no_difference">열 지수가 의미를 가지려면 실내가 실외보다 5 °C 이상 높아야 합니다.</string>
+    <string name="insulation_outside">실외 %1$s °C</string>
+    <string name="insulation_outside_description">실외 온도</string>
+    <string name="card_insulation">마젠타: TI &lt; %1$d %% ≤ %2$s °C (실내 %3$s °C, 실외 %4$s °C)</string>
+    <plurals name="timelapse_on">
+        <item quantity="other">%1$d초 간격 · 지금까지 %2$d프레임. 저장하려면 끔을 선택하세요.</item>
+    </plurals>
+    <string name="row_timelapse">타임랩스</string>
+    <string name="timelapse_off">꺼짐. 간격을 선택하면 그 주기마다 프레임을 보관하고, 끔을 선택하면 하나의 온도 범위로 GIF를 저장하며 프레임별 원시 카운트 값도 함께 저장합니다.</string>
+    <string name="timelapse_off_chip">끔</string>
+    <string name="timelapse_every">%1$d초</string>
+    <string name="timelapse_started">타임랩스를 기록 중입니다. 저장하려면 설정에서 끔을 선택하세요.</string>
+    <string name="timelapse_saved">타임랩스 저장됨 · %1$s</string>
+    <string name="timelapse_full">프레임 한도에 도달했습니다: %1$d. 저장하려면 끔을 선택하세요.</string>
+    <string name="timelapse_saving">타임랩스 저장 중, 프레임: %1$d…</string>
+    <string name="isotherm_show_green">초록색 표시</string>
+    <string name="isotherm_show_fusion">사진 위 열화상</string>
+    <string name="card_fusion">사진 + 열화상, %1$s</string>
+    <string name="state_no_access">[접근 불가]</string>
+    <string name="state_stopped">[중지됨]</string>
+    <string name="field_language">언어</string>
+    <string name="language_system">시스템 기본값</string>
+    <string name="shift_label">이동 %1$s</string>
+    <string name="shift_description">가로 방향 레이어 정렬, 카메라별 고정값</string>
+    <string name="fov_turn_divider">분할선 회전</string>
+    <string name="timelapse_too_short">타임랩스를 저장하지 않았습니다: 프레임이 2개 미만</string>
+    <string name="center_chip">중심</string>
+    <string name="center_description">중심 측정점: 화면 정중앙의 온도</string>
+    <string name="edit_spot_title">측정점 %1$d</string>
+    <string name="edit_area_title">측정 영역 %1$d</string>
+    <string name="edit_name_hint">이름 (비우면 번호)</string>
+    <string name="edit_shape_rect">사각형</string>
+    <string name="edit_shape_ellipse">타원</string>
+    <string name="edit_emissivity_hint">방사율 (비우면 전체 설정)</string>
+</resources>

@@ -38,10 +38,15 @@ class SpotLog(private val startedAtMillis: Long, private val intervalMillis: Lon
 
     /**
      * Adds a row if [intervalMillis] has passed since the last one. [spots] are in
-     * degrees Celsius, numbered from one.
+     * degrees Celsius, numbered from one. [center] is the pinned centre reading (NaN
+     * when off) and [areas] each area's max, mean and min. Both ride after the
+     * original columns, so a file read by an older script keeps its first twelve.
      */
     @Synchronized
-    fun offer(nowMillis: Long, spots: List<Double>, max: Double, min: Double, emissivity: Double): Boolean {
+    fun offer(
+        nowMillis: Long, spots: List<Double>, max: Double, min: Double, emissivity: Double,
+        center: Double = Double.NaN, areas: List<Triple<Double, Double, Double>> = emptyList(),
+    ): Boolean {
         if (lastRowAt != Long.MIN_VALUE && nowMillis - lastRowAt < intervalMillis) return false
         lastRowAt = nowMillis
         val cells = ArrayList<String>(4 + MAX_SPOTS)
@@ -50,6 +55,13 @@ class SpotLog(private val startedAtMillis: Long, private val intervalMillis: Lon
         cells += degrees(max)
         cells += degrees(min)
         cells += String.format(Locale.US, "%.2f", emissivity)
+        cells += degrees(center)
+        for (i in 0 until MAX_AREAS) {
+            val a = areas.getOrNull(i)
+            cells += a?.let { degrees(it.first) } ?: ""
+            cells += a?.let { degrees(it.second) } ?: ""
+            cells += a?.let { degrees(it.third) } ?: ""
+        }
         text.append(cells.joinToString(",")).append('\n')
         rows++
         return true
@@ -62,7 +74,10 @@ class SpotLog(private val startedAtMillis: Long, private val intervalMillis: Lon
 
     companion object {
         const val MAX_SPOTS = 9
-        val HEADER = (listOf("seconds") + (1..MAX_SPOTS).map { "spot$it" } + listOf("max", "min", "emissivity"))
-            .joinToString(",") + "\n"
+        const val MAX_AREAS = MeasureAreas.MAX
+        val HEADER = (
+            listOf("seconds") + (1..MAX_SPOTS).map { "spot$it" } + listOf("max", "min", "emissivity", "center") +
+                (1..MAX_AREAS).flatMap { listOf("area${it}_max", "area${it}_mean", "area${it}_min") }
+            ).joinToString(",") + "\n"
     }
 }

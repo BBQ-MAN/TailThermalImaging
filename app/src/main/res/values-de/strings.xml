@@ -340,4 +340,12 @@
     <string name="shift_description">Ebenenausrichtung quer dazu, fest für die Kamera</string>
     <string name="fov_turn_divider">Trennlinie drehen</string>
     <string name="timelapse_too_short">Zeitraffer nicht gespeichert: weniger als zwei Bilder</string>
+    <string name="center_chip">MITTE</string>
+    <string name="center_description">Mittelpunkt: eine Messung genau in der Bildmitte</string>
+    <string name="edit_spot_title">Messpunkt %1$d</string>
+    <string name="edit_area_title">Bereich %1$d</string>
+    <string name="edit_name_hint">Name (leer: die Nummer)</string>
+    <string name="edit_shape_rect">Rechteck</string>
+    <string name="edit_shape_ellipse">Ellipse</string>
+    <string name="edit_emissivity_hint">Emissionsgrad (leer: der allgemeine)</string>
 </resources>

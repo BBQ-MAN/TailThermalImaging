@@ -27,7 +27,7 @@ import android.graphics.Matrix
  * means turning the picture or mirroring it cannot quietly change what the spot is
  * measuring.
  */
-data class Spot(val u: Float, val v: Float)
+data class Spot(val u: Float, val v: Float, val name: String = "")
 
 /**
  * Up to nine spot meters, numbered in the order they appear.
@@ -76,8 +76,14 @@ class SpotMeter {
     fun move(index: Int, u: Float, v: Float) {
         if (index !in spots.indices) return
         spots = spots.toMutableList().also {
-            it[index] = Spot(u.coerceIn(0f, 1f), v.coerceIn(0f, 1f))
+            it[index] = it[index].copy(u = u.coerceIn(0f, 1f), v = v.coerceIn(0f, 1f))
         }
+    }
+
+    /** Names spot [index]; blank goes back to its number. */
+    fun rename(index: Int, name: String) {
+        if (index !in spots.indices) return
+        spots = spots.toMutableList().also { it[index] = it[index].copy(name = name.trim().take(MeasureAreas.MAX_NAME).trimEnd()) }
     }
 
     /**

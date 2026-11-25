@@ -206,8 +206,13 @@ object SnapshotCard {
                 val a = label.area
                 r.set(a.left * src.width, a.top * src.height, a.right * src.width, a.bottom * src.height)
                 matrix.mapRect(r)
-                canvas.drawRect(r, shadow)
-                canvas.drawRect(r, outline)
+                if (a.shape == AreaShape.ELLIPSE) {
+                    canvas.drawOval(r, shadow)
+                    canvas.drawOval(r, outline)
+                } else {
+                    canvas.drawRect(r, shadow)
+                    canvas.drawRect(r, outline)
+                }
                 frames += Box(r.left, r.top, r.right, r.bottom)
             }
         }
@@ -243,7 +248,7 @@ object SnapshotCard {
             point[0] = spot.u * src.width
             point[1] = spot.v * src.height
             matrix.mapPoints(point)
-            taken += glyphs.labelBoxes(point[0], point[1], spot.number, spot.text, bounds)
+            taken += glyphs.labelBoxes(point[0], point[1], spot.tag, spot.text, bounds)
         }
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
@@ -263,7 +268,7 @@ object SnapshotCard {
             taken += box
         }
         for ((i, label) in scene.areas.withIndex()) {
-            val lines = ("A${label.number}\n" + label.text).split('\n')
+            val lines = ("${label.tag}\n" + label.text).split('\n')
             val box = LabelPlacement.areaBlock(
                 frames[i], glyphs.blockWidth(lines, text), glyphs.blockHeight(lines, text), gap,
                 within, taken, frames, ends,
@@ -285,7 +290,7 @@ object SnapshotCard {
             glyphs.drawMarker(canvas, point[0], point[1])
             // No turning here, unlike on screen: a file has an up of its own, and the
             // reader's head is no longer attached to the phone that took it.
-            glyphs.drawLabels(canvas, point[0], point[1], spot.number, spot.text, bounds)
+            glyphs.drawLabels(canvas, point[0], point[1], spot.tag, spot.text, bounds)
         }
 
         canvas.drawRect(
