@@ -71,7 +71,8 @@ data class CameraConstants(
             model = "",
         )
 
-        val BUILT_IN: CameraConstants = of(Planck.DEVELOPMENT_UNIT)
+        /** What the app starts with: this fork's unit, see [Planck.THIS_UNIT]. */
+        val BUILT_IN: CameraConstants = of(Planck.THIS_UNIT)
 
         fun deserialize(text: String): CameraConstants? {
             val parts = text.split(';')

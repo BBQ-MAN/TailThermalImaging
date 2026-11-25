@@ -92,7 +92,7 @@ class OutputTest(unittest.TestCase):
     def test_the_pgm_is_the_apps_format(self):
         counts = np.arange(12, dtype=np.uint16).reshape(3, 4) + 3000
         data = m.pgm(counts, m.Conversion())
-        self.assertTrue(data.startswith(b"P5\n# kelvinscope_counts=1\n# r1=16515.199219\n"))
+        self.assertTrue(data.startswith(b"P5\n# kelvinscope_counts=1\n# r1=17652.650391\n"))
         head, body = data.rsplit(b"\n65535\n", 1)
         self.assertTrue(head.endswith(b"\n4 3"))
         self.assertEqual(np.frombuffer(body, ">u2").tolist(), counts.flatten().tolist())

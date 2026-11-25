@@ -181,5 +181,16 @@ data class Planck(
             o = -4387.0,
             r2 = 0.0125,
         )
+
+        /**
+         * The unit this fork is used with: a FLIR ONE (gen 3) whose official app saved a
+         * JPEG on 2026-11-26. Constants as that file's CameraInfo holds them (floats):
+         * R1 17652.65, B 1435, F 1, O -2658, R2 0.0125 - against [DEVELOPMENT_UNIT]'s R1
+         * 16515.2 and O -4387, which is what upstream's author measured on his own camera.
+         * The app's centre spot on that photo read 15.4 C at emissivity 0.95; these constants
+         * give 15.35 C from the same raw pixels (OfficialAppCenterTest, docs/plus/
+         * calibration-check.md). Importing a JPEG in Settings > Calibration still replaces them.
+         */
+        val THIS_UNIT = DEVELOPMENT_UNIT.copy(r1 = 17652.650391, o = -2658.0)
     }
 }

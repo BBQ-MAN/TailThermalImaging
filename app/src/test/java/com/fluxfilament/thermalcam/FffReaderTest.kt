@@ -55,7 +55,7 @@ class FffReaderTest {
     fun theDevelopmentUnitReadsAsUnchanged() {
         // Floats in the file, doubles in the code: re-importing the same camera must
         // not count as a change, or it throws away the user's calibration.
-        assertTrue(FffReader.read(flirJpeg()).sameAs(CameraConstants.BUILT_IN))
+        assertTrue(FffReader.read(flirJpeg()).sameAs(CameraConstants.of(Planck.DEVELOPMENT_UNIT)))
     }
 
     @Test

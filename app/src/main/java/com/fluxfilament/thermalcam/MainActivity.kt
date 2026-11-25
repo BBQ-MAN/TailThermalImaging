@@ -522,7 +522,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
      * to read its own out of a saved JPEG.
      */
     @Volatile
-    private var planck = Planck.DEVELOPMENT_UNIT
+    private var planck = Planck.THIS_UNIT
 
     /**
      * A saved snapshot being looked at again instead of the camera, or null for the

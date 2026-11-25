@@ -44,9 +44,9 @@ MAGIC = b"\xEF\xBE\x00\x00"
 HEADER = 28
 PACKET, PACKET_HEADER, PIXELS = 164, 4, 80
 
-# The development unit's constants (Planck.DEVELOPMENT_UNIT). A different camera has
+# This fork's unit constants (Planck.THIS_UNIT). A different camera has
 # its own: pass them with --constants R1,B,F,O,R2 (see the app's calibration import).
-DEFAULT_CONSTANTS = (16515.199219, 1435.0, 1.0, -4387.0, 0.0125)
+DEFAULT_CONSTANTS = (17652.650391, 1435.0, 1.0, -2658.0, 0.0125)
 
 
 # --- decoding: no USB in here, so selftest can run anywhere -------------------------
@@ -433,7 +433,7 @@ def main():
     r = sub.add_parser("record")
     r.add_argument("outdir")
     r.add_argument("--frames", type=int, default=30)
-    r.add_argument("--constants", help="R1,B,F,O,R2 of this camera (default: the development unit's)")
+    r.add_argument("--constants", help="R1,B,F,O,R2 of this camera (default: this fork's unit, Planck.THIS_UNIT)")
     r.set_defaults(fn=cmd_record)
     v = sub.add_parser("view")
     v.add_argument("--port", type=int, default=8765)

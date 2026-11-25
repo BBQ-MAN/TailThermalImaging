@@ -8,7 +8,7 @@ Writes the synthetic scene the debug build plays back in place of a camera.
 A kitchen wall seen through an 80x60 sensor: a cold window on the left, a hot cup
 of tea with a little steam wobble, a warm pipe along the bottom and a metal tray
 whose low emissivity makes it read cold. Temperatures go to counts through the
-same equation as Planck.celsiusToRaw (the development unit's constants, emissivity
+same equation as Planck.celsiusToRaw (this fork's unit constants, Planck.THIS_UNIT, emissivity
 0.95), so the app reads the scene back as the temperatures set down here.
 
     python3 tools/plus/make_playback_frames.py [outdir] [frames]
@@ -21,7 +21,7 @@ import os
 import random
 import sys
 
-R1, B, F, O, R2 = 16515.199219, 1435.0, 1.0, -4387.0, 0.0125
+R1, B, F, O, R2 = 17652.650391, 1435.0, 1.0, -2658.0, 0.0125  # Planck.THIS_UNIT
 EMISSIVITY, REFLECTED_K = 0.95, 295.15
 WINDOW_T, WINDOW_K, AIR_T, AIR_K = 0.80, 298.15, 0.9957, 293.15
 USB_SCALE = 4
