@@ -6,6 +6,18 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Kelvinscope+ fork (0.3.0-plus.1, BBQ-MAN)
+See `docs/plus/progress.md` and `docs/plus/decisions.md`.
+- Own application ID `kr.bbqman.kelvinscope`; installs beside upstream.
+- Korean interface; elliptical measurement areas (six rectangles and ellipses),
+  names, per-area emissivity, centre spot, Max/Min markers on by default.
+- Re-analysis of saved snapshots: gallery, saved layout, re-export (CSV).
+- Optional LAN viewer (browser on the same Wi-Fi, QR code); this fork no longer
+  keeps upstream's "no network" rule.
+- Video recording to MP4 (with optional raw counts); optional FLIR-layout
+  radiometric JPEG; smooth enlargement and outline display options.
+- Debug-only recorded-scene playback source; Mac tools (hardware run pending).
+
 ## [0.3.0] - 2026-11-22
 
 ### Added
