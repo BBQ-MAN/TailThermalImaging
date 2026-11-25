@@ -350,4 +350,7 @@
     <string name="edit_shape_rect">Прямоугольник</string>
     <string name="edit_shape_ellipse">Эллипс</string>
     <string name="edit_emissivity_hint">Излучательная способность (пусто: общая)</string>
+    <string name="gallery_title">Сохранённые снимки</string>
+    <string name="gallery_empty">Сохранённых снимков пока нет. Сделайте снимок кнопкой затвора или выберите файл из другого места.</string>
+    <string name="gallery_other_file">Другой файл…</string>
 </resources>

@@ -8,7 +8,7 @@
 | M0 기반 | 완료 | applicationId `kr.bbqman.kelvinscope`, 앱 이름 `Kelvinscope+`(strings 한 곳), 디버그 재생 소스 `PlaybackCamera`(src/debug) + `tools/plus/make_playback_frames.py` |
 | M1 한국어 | 완료 | `values-ko`(301개+M2 8개), 언어 목록에 한국어, 스크린샷 `docs/plus/shots/m1-*`(다크/라이트/글꼴 200%/폴드 펼침 크기). 번역은 원어민 검수 전 |
 | M2 측정 도구 | 완료 | 타원·사각형 합계 6개, 영역별 방사율, 이름 편집(탭), 중심 칩, 최고·최저 기본 켜짐, 온도 기록 CSV 확장. D-04…D-09. M1과 한 커밋 |
-| M3 재분석 | 대기 | |
+| M3 재분석 | 완료 | `MeasurementLayout`(PGM 머리말 확장), 갤러리, 리뷰 시작/종료 복원, 재내보내기 CSV 2종. D-10…D-12. 스크린샷 `docs/plus/shots/m3-*` |
 | M4 LAN 뷰어 | 대기 | |
 | M5 동영상 | 대기 | |
 | M6 FLIR JPEG | 대기 | |

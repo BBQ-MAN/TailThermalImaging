@@ -43,10 +43,10 @@ import java.util.Locale
  */
 object SnapshotSaver {
 
-    private const val ALBUM = "Kelvinscope"
+    const val ALBUM = "Kelvinscope"
 
     /** Where the untouched sensor picture goes, beside the album rather than in it. */
-    private const val RAW = "raw"
+    const val RAW = "raw"
 
     class Result(val displayPath: String)
 

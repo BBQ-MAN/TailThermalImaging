@@ -60,6 +60,11 @@ class MeasureAreas {
 
     fun positions(): List<Area> = areas
 
+    /** Replaces every area at once, as a re-read snapshot brings its own back. */
+    fun setAll(list: List<Area>) {
+        areas = list.take(MAX)
+    }
+
     fun setCount(n: Int) {
         val wanted = n.coerceIn(0, MAX)
         val list = areas.toMutableList()

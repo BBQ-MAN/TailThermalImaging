@@ -54,6 +54,11 @@ class SpotMeter {
 
     fun positions(): List<Spot> = spots
 
+    /** Replaces every spot at once, as a re-read snapshot brings its own back. */
+    fun setAll(list: List<Spot>) {
+        spots = list.take(MAX)
+    }
+
     /** Adds the next spot at its default place. False when already at the maximum. */
     fun add(): Boolean {
         if (spots.size >= MAX) return false

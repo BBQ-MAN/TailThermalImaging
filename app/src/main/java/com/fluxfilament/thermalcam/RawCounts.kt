@@ -146,9 +146,20 @@ object RawCounts {
      */
     fun toCsv(decoded: Decoded): String {
         val planck = planckOf(decoded.meta) ?: throw IllegalArgumentException("no conversion in the file")
-        val rotation = decoded.meta["rotation"]?.toIntOrNull() ?: 0
-        val mirrored = decoded.meta["mirrored"]?.toBooleanStrictOrNull() ?: false
-        val o = orient(decoded.raw, decoded.width, decoded.height, rotation, mirrored)
+        return gridCsv(
+            decoded.raw, decoded.width, decoded.height, planck,
+            decoded.meta["rotation"]?.toIntOrNull() ?: 0,
+            decoded.meta["mirrored"]?.toBooleanStrictOrNull() ?: false,
+        )
+    }
+
+    /**
+     * The same table through a conversion of the caller's choosing: a re-analysed
+     * snapshot is exported with the emissivity and reflected temperature it was
+     * re-read with, not the ones it was saved with.
+     */
+    fun gridCsv(raw: IntArray, width: Int, height: Int, planck: Planck, rotation: Int, mirrored: Boolean): String {
+        val o = orient(raw, width, height, rotation, mirrored)
         val sb = StringBuilder(o.raw.size * 7)
         for (y in 0 until o.height) {
             for (x in 0 until o.width) {

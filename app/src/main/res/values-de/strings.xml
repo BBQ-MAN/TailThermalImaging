@@ -348,4 +348,7 @@
     <string name="edit_shape_rect">Rechteck</string>
     <string name="edit_shape_ellipse">Ellipse</string>
     <string name="edit_emissivity_hint">Emissionsgrad (leer: der allgemeine)</string>
+    <string name="gallery_title">Gespeicherte Aufnahmen</string>
+    <string name="gallery_empty">Noch keine gespeicherten Aufnahmen. Mit dem Auslöser aufnehmen oder eine Datei von woanders wählen.</string>
+    <string name="gallery_other_file">Andere Datei …</string>
 </resources>

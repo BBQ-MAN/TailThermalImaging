@@ -350,4 +350,7 @@
     <string name="edit_shape_rect">Rectángulo</string>
     <string name="edit_shape_ellipse">Elipse</string>
     <string name="edit_emissivity_hint">Emisividad (vacío: la general)</string>
+    <string name="gallery_title">Capturas guardadas</string>
+    <string name="gallery_empty">Aún no hay capturas guardadas. Haga una con el botón del obturador o elija un archivo de otro sitio.</string>
+    <string name="gallery_other_file">Otro archivo…</string>
 </resources>

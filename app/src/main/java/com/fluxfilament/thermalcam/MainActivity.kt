@@ -519,6 +519,9 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     /** The live conversion, put back when the review ends. */
     private var planckBeforeReview: Planck? = null
 
+    /** The live spots, areas, line and palette, put back with it. */
+    private var liveLayout: MeasurementLayout? = null
+
     private lateinit var calibration: CalibrationScreen
     private lateinit var calibrationSummary: TextView
 
@@ -900,7 +903,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         refreshSpotLogSummary()
         findViewById<View>(R.id.rowSpotLog).setOnClickListener { toggleSpotLog() }
         buildTimelapseOptions()
-        findViewById<View>(R.id.rowOpenSnapshot).setOnClickListener { pickCounts() }
+        findViewById<View>(R.id.rowOpenSnapshot).setOnClickListener { showGallery() }
         findViewById<View>(R.id.rowExportCsv).setOnClickListener { pickCounts(REQUEST_CSV) }
         showLine = prefs.getBoolean(PREF_LINE, false)
         refreshLineSummary()
@@ -1456,6 +1459,57 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     // --- reviewing a saved snapshot ------------------------------------------------
 
+    /** The saved snapshots with their pictures; "other file" is the system picker for the rest. */
+    private fun showGallery() {
+        val entries = SnapshotGallery.list(this)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.gallery_title)
+            .setView(ScrollView(this).apply { addView(list) })
+            .setNeutralButton(R.string.gallery_other_file) { _, _ -> pickCounts() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        if (entries.isEmpty()) {
+            list.addView(TextView(this, null, 0, R.style.Ff_RowSub).apply {
+                setText(R.string.gallery_empty)
+                setPadding(dp(24), dp(16), dp(24), dp(16))
+            })
+        }
+        val thumbs = ArrayList<Pair<ImageView, SnapshotGallery.Entry>>()
+        for (entry in entries) {
+            val picture = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(6), dp(16), dp(6))
+                minimumHeight = dp(64)
+                isClickable = true
+                setBackgroundResource(android.R.drawable.list_selector_background)
+                addView(picture, LinearLayout.LayoutParams(dp(80), dp(60)))
+                addView(
+                    TextView(context, null, 0, R.style.Ff_RowTitle).apply { text = SnapshotGallery.label(entry.name) },
+                    LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = dp(16) },
+                )
+                setOnClickListener {
+                    dialog.dismiss()
+                    openCounts(entry.uri)
+                }
+            }
+            list.addView(row, LinearLayout.LayoutParams(MATCH, WRAP))
+            thumbs += picture to entry
+        }
+        dialog.show()
+        // Decoded one after another off the UI thread; the rows are there at once.
+        thread(name = "flir-gallery") {
+            for ((view, entry) in thumbs) {
+                val bitmap = runCatching {
+                    contentResolver.openInputStream(entry.uri)?.use { SnapshotGallery.thumbnail(RawCounts.decode(it.readBytes())) }
+                }.getOrNull() ?: continue
+                runOnUiThread { view.setImageBitmap(bitmap) }
+            }
+        }
+    }
+
     private fun pickCounts(request: Int = REQUEST_COUNTS) {
         // Any type: phones disagree on what to call a .pgm, and a filter on it would
         // hide the very files this is for.
@@ -1521,11 +1575,19 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
             status = FrameStatus("{}"),
             jpeg = null,
         )
-        if (planckBeforeReview == null) planckBeforeReview = planck
-        // The file's camera and correction, with the emissivity as currently set:
-        // re-reading with another emissivity is what the review is for, and the
-        // slider stays the one control for it. The saved value is shown once.
-        planck = saved.copy(emissivity = planck.emissivity)
+        if (planckBeforeReview == null) {
+            planckBeforeReview = planck
+            liveLayout = currentLayout()
+        }
+        // Everything the file was measured with - camera, correction, emissivity and
+        // reflected temperature - so the re-analysis starts from the snapshot as it was
+        // and every change after is the user's. The live values come back when it ends.
+        planck = saved
+        emissivitySeek.progress = (saved.emissivity * 100).roundToInt()
+        reflectedSeek.progress = (saved.reflectedTemperature - 273.15).roundToInt() - REFLECTED_FROM_C
+        updateReflectedLabel()
+        // Where the spots, areas and line stood when it was taken, if the file says.
+        MeasurementLayout.fromMeta(decoded.meta)?.let(::applyLayout)
         renderer.resetBounds()
         review = frame
         toast(getString(R.string.review_started, dec(saved.emissivity, 2)))
@@ -1545,7 +1607,18 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     private fun endReview() {
         review = null
-        planckBeforeReview?.let { planck = it.copy(emissivity = planck.emissivity) }
+        planckBeforeReview?.let { live ->
+            planck = live
+            emissivitySeek.progress = (live.emissivity * 100).roundToInt()
+            reflectedSeek.progress = reflectedValueOf(live) - REFLECTED_FROM_C
+            updateReflectedLabel()
+            // The seek bars write the preferences only when a finger lifts, but pickEmissivity
+            // and a review's own changes may have; put the live values back.
+            prefs.edit().putFloat(PREF_EMISSIVITY, live.emissivity.toFloat())
+                .putInt(PREF_REFLECTED, reflectedValueOf(live)).apply()
+        }
+        liveLayout?.let(::applyLayout)
+        liveLayout = null
         planckBeforeReview = null
         renderer.resetBounds()
         refreshTopBar()
@@ -1691,7 +1764,31 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         }))
     }
 
-    private fun reflectedC(): Int = (planck.reflectedTemperature - 273.15).roundToInt()
+    private fun reflectedC(): Int = reflectedValueOf(planck)
+
+    private fun reflectedValueOf(p: Planck): Int = (p.reflectedTemperature - 273.15).roundToInt()
+
+    /** The spots, areas, line and palette as they are now. */
+    private fun currentLayout() = MeasurementLayout(
+        spotMeter.positions(), measureAreas.positions(),
+        if (showLine) lineProfile.start to lineProfile.end else null,
+        renderer.palette.name,
+    )
+
+    /** Puts [layout] on the screen: the drag state is the same one the live view uses. */
+    private fun applyLayout(layout: MeasurementLayout) {
+        spotMeter.setAll(layout.spots)
+        updateSpotCount()
+        measureAreas.setAll(layout.areas)
+        buildAreaOptions()
+        showLine = layout.line != null
+        layout.line?.let { (a, b) ->
+            lineProfile.moveEnd(0, a.u, a.v)
+            lineProfile.moveEnd(1, b.u, b.v)
+        }
+        refreshLineSummary()
+        Palette.entries.firstOrNull { it.name == layout.palette }?.let { pickPalette(it) }
+    }
 
     private fun updateReflectedLabel() {
         reflectedValue.text = getString(R.string.reflected_value, reflectedC().toString())
@@ -3090,14 +3187,25 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
                 "rotation" to viewRotation.toString(),
                 "mirrored" to mirrored.toString(),
                 "lepton" to (geometry?.versionLepton ?: ""),
-            ),
+            ) + currentLayout().toMeta(),
         )
+        // A re-read snapshot goes out again as tables too: the temperatures with the
+        // emissivity and reflected temperature it was re-read with, and what was measured.
+        val grid = if (review != null) {
+            RawCounts.gridCsv(frame.raw, frame.width, frame.height, planck, viewRotation, mirrored)
+        } else null
+        val readings = if (review != null) ReadingsCsv.build(readingRows(frame)) else null
 
         thread(name = "flir-save") {
             val message = try {
                 val saved = SnapshotSaver.save(this, card, name)
                 SnapshotSaver.saveRaw(this, original, name)
                 SnapshotSaver.saveCounts(this, counts, name)
+                val base = name.removeSuffix(".png")
+                grid?.let { SnapshotSaver.saveBytes(this, it.toByteArray(Charsets.UTF_8), "$base.csv", "text/csv") }
+                readings?.let {
+                    SnapshotSaver.saveBytes(this, it.toByteArray(Charsets.UTF_8), "$base-readings.csv", "text/csv")
+                }
                 getString(R.string.saved_to, saved.displayPath)
             } catch (e: Exception) {
                 Log.e(TAG, "snapshot save failed", e)
@@ -3108,6 +3216,44 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
                 onLog(message)
             }
         }
+    }
+
+    /** The counts are in the sensor's orientation; the table follows the picture as it is turned now. */
+
+    /** What is measured on [frame] now, in degrees, for [ReadingsCsv]. */
+    private fun readingRows(frame: ThermalFrame): List<ReadingsCsv.Row> {
+        val overall = planck
+        val rows = ArrayList<ReadingsCsv.Row>()
+        spotMeter.positions().forEachIndexed { i, s ->
+            rows += ReadingsCsv.Row(
+                "spot", s.name.ifBlank { (i + 1).toString() },
+                value = overall.rawToCelsius(frame.rawAt(s.u, s.v)), emissivity = overall.emissivity,
+            )
+        }
+        if (showCenter) {
+            rows += ReadingsCsv.Row("center", "C", value = overall.rawToCelsius(frame.center), emissivity = overall.emissivity)
+        }
+        measureAreas.positions().forEachIndexed { i, a ->
+            val st = MeasureAreas.stats(frame, a)
+            val p = a.emissivity?.let { overall.copy(emissivity = it) } ?: overall
+            rows += ReadingsCsv.Row(
+                "area", a.name.ifBlank { "A${i + 1}" },
+                max = p.rawToCelsius(st.maxRaw), mean = p.rawToCelsius(st.meanRaw.roundToInt()),
+                min = p.rawToCelsius(st.minRaw), emissivity = p.emissivity,
+            )
+        }
+        if (showLine) {
+            val r = LineProfile.sample(frame.raw, frame.width, frame.height, lineProfile.start, lineProfile.end)
+            rows += ReadingsCsv.Row(
+                "line", "",
+                max = overall.rawToCelsius(r.maxRaw), mean = overall.rawToCelsius(r.meanRaw.roundToInt()),
+                min = overall.rawToCelsius(r.minRaw), emissivity = overall.emissivity,
+            )
+        }
+        val e = Extremes.of(frame)
+        rows += ReadingsCsv.Row("max", "", value = overall.rawToCelsius(e.hotRaw), emissivity = overall.emissivity)
+        rows += ReadingsCsv.Row("min", "", value = overall.rawToCelsius(e.coldRaw), emissivity = overall.emissivity)
+        return rows
     }
 
     /** A saved frame is otherwise indistinguishable from a missed tap. */

@@ -350,4 +350,7 @@
     <string name="edit_shape_rect">Rectangle</string>
     <string name="edit_shape_ellipse">Ellipse</string>
     <string name="edit_emissivity_hint">Emissivity (empty: the overall one)</string>
+    <string name="gallery_title">Saved snapshots</string>
+    <string name="gallery_empty">No saved snapshots yet. Take one with the shutter button, or pick a file from elsewhere.</string>
+    <string name="gallery_other_file">Other file…</string>
 </resources>

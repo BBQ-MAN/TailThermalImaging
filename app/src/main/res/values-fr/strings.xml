@@ -350,4 +350,7 @@
     <string name="edit_shape_rect">Rectangle</string>
     <string name="edit_shape_ellipse">Ellipse</string>
     <string name="edit_emissivity_hint">Émissivité (vide : la générale)</string>
+    <string name="gallery_title">Captures enregistrées</string>
+    <string name="gallery_empty">Aucune capture enregistrée. Prenez-en une avec le déclencheur ou choisissez un fichier ailleurs.</string>
+    <string name="gallery_other_file">Autre fichier…</string>
 </resources>
