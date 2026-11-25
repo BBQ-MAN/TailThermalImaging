@@ -22,11 +22,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.fluxfilament.thermalcam"
+        applicationId = "kr.bbqman.kelvinscope"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.0-plus.1"
     }
 
     signingConfigs {

@@ -93,6 +93,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     private companion object {
         const val TAG = "Kelvinscope"
         const val ACTION_USB_PERMISSION = "com.fluxfilament.thermalcam.USB_PERMISSION"
+        const val EXTRA_PLAYBACK = "playback"
         const val MAX_LOG_LINES = 400
         const val PREFS = "flir-one-viewer"
         const val PREF_EMISSIVITY = "emissivity"
@@ -203,6 +204,10 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     private lateinit var usbManager: UsbManager
     private lateinit var camera: FlirOneCamera
+
+    /** A debug build's recorded scene, standing in for the camera; see [startPlaybackIfAsked]. */
+    private var playback: FrameSource? = null
+    private val source: FrameSource get() = playback ?: camera
     private val renderer = ThermalRenderer()
     private val compositor = Compositor()
 
@@ -632,11 +637,13 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         }
 
         onLog("Kelvinscope - live view")
-        findFlirDevice()?.let { requestPermissionOrStart(it) }
-            ?: onLog(
-                "Camera not attached. Plug in the FLIR One and re-open the app, or it " +
-                        "should auto-launch via the USB_DEVICE_ATTACHED intent filter."
-            )
+        if (!startPlaybackIfAsked()) {
+            findFlirDevice()?.let { requestPermissionOrStart(it) }
+                ?: onLog(
+                    "Camera not attached. Plug in the FLIR One and re-open the app, or it " +
+                            "should auto-launch via the USB_DEVICE_ATTACHED intent filter."
+                )
+        }
 
         // Back where the theme was changed from, not dropped on the live view.
         if (savedInstanceState?.getBoolean(STATE_IN_SETTINGS) == true) go(Screen.SETTINGS)
@@ -1011,7 +1018,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
                 stamp = R.drawable.bg_stamp_done
                 colour = R.color.ff_accent
             }
-            !camera.isRunning() -> {
+            !source.isRunning() -> {
                 state = when (emptyDiagnosis()) {
                     EmptyDiagnosis.NO_PERMISSION -> R.string.state_no_access
                     EmptyDiagnosis.STOPPED -> R.string.state_stopped
@@ -2012,7 +2019,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         previewCompositor.fovRatio = compositor.fovRatio
         previewCompositor.parallax = compositor.parallax
         previewCompositor.parallaxY = compositor.parallaxY
-        val frame = camera.lastFrame
+        val frame = source.lastFrame
         val visible = frame?.let { previewCompositor.decodeVisible(it) }
         val placement = visible?.let {
             previewCompositor.visibleMatrix(it, thermal.width, thermal.height)
@@ -2061,6 +2068,28 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     // --- device plumbing ----------------------------------------------------------
 
+    /**
+     * `adb shell am start -n <package>/com.fluxfilament.thermalcam.MainActivity --ez playback true`
+     * plays the recorded scene in place of the camera. Only a debuggable build has the
+     * class (it lives in src/debug), and the flag is checked as well, so a release
+     * build ignores the extra whatever is asked.
+     */
+    private fun startPlaybackIfAsked(): Boolean {
+        val debuggable = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (!debuggable || !intent.getBooleanExtra(EXTRA_PLAYBACK, false)) return false
+        return try {
+            val cls = Class.forName("com.fluxfilament.thermalcam.PlaybackCamera")
+            val p = cls.getConstructor(Context::class.java, FlirOneCamera.Listener::class.java)
+                .newInstance(this, this)
+            cls.getMethod("start").invoke(p)
+            playback = p as FrameSource
+            true
+        } catch (e: ReflectiveOperationException) {
+            onLog("Playback requested but unavailable: $e")
+            false
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) {
@@ -2102,6 +2131,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         tone = null
         super.onDestroy()
         camera.stop()
+        playback?.stop()
         unregisterReceiver(usbReceiver)
     }
 
@@ -2121,7 +2151,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         return EmptyDiagnosis.of(
             devicePresent = device != null,
             hasPermission = device != null && usbManager.hasPermission(device),
-            running = camera.isRunning(),
+            running = source.isRunning(),
             haveGeometry = geometry != null,
             stoppedWithReason = stoppedWithReason,
         )
@@ -2884,7 +2914,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
      * view at the exact moment the user is holding the camera still.
      */
     private fun saveSnapshot() {
-        val frame = review ?: camera.lastFrame
+        val frame = review ?: source.lastFrame
         if (frame == null) {
             toast(getString(R.string.nothing_to_save))
             return

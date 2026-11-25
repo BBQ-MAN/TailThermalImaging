@@ -37,3 +37,14 @@ licence texts ship in the app as assets/licenses/:
   (https://github.com/googlefonts/golos-text) - app/src/main/res/font/golos_text.ttf
 - JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors
   (https://github.com/JetBrains/JetBrainsMono) - app/src/main/res/font/jetbrains_mono.ttf
+
+----------------------------------------------------------------------
+Kelvinscope+ (fork of Kelvinscope)
+Copyright (C) 2026 BBQ-MAN
+
+This fork keeps the GPL-3.0-or-later license and every notice above. Its changes
+are summarised in docs/plus/progress.md and docs/plus/decisions.md; in short:
+a debug-only recorded-scene playback source, Korean translation, further
+measurement tools, re-analysis of saved snapshots, an optional LAN viewer,
+video recording and related tooling. No FLIR SDK, firmware or official-app code
+is used. "FLIR" appears only to name the hardware the app is compatible with.

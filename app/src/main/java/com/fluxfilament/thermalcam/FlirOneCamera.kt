@@ -42,7 +42,7 @@ import kotlin.concurrent.thread
 class FlirOneCamera(
     private val usbManager: UsbManager,
     private val listener: Listener,
-) {
+) : FrameSource {
 
     interface Listener {
         fun onLog(message: String)
@@ -114,10 +114,10 @@ class FlirOneCamera(
 
     /** Latest raw counts, kept so a snapshot can be taken off the UI thread later. */
     @Volatile
-    var lastFrame: ThermalFrame? = null
+    override var lastFrame: ThermalFrame? = null
         private set
 
-    fun isRunning(): Boolean = running
+    override fun isRunning(): Boolean = running
 
     fun start(device: UsbDevice) {
         if (running) {
@@ -139,7 +139,7 @@ class FlirOneCamera(
         }
     }
 
-    fun stop() {
+    override fun stop() {
         running = false
         worker?.join(1_000)
         worker = null
