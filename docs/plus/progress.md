@@ -1,4 +1,4 @@
-## 상태: 진행 중
+## 상태: 완료 (M7은 사용자 조치 필요)
 
 재개할 때는 이 표부터 읽는다. 브랜치 `dev/plus`, 저장소 루트에서 `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 

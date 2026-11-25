@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelvinscope+ 개발 보고서 (2026-11-26)</title>
+<style>
+  body { font: 16px/1.65 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; max-width: 980px; margin: 0 auto; padding: 24px 18px 80px; color: #1d1b17; background: #fbfaf7; }
+  h1 { font-size: 26px; margin-bottom: 4px; } h2 { margin-top: 44px; border-bottom: 2px solid #d9cdb8; padding-bottom: 6px; } h3 { margin-top: 26px; }
+  .sub { color: #6b6354; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 22px; font-size: 15px; } th, td { border: 1px solid #d9cdb8; padding: 7px 10px; vertical-align: top; } th { background: #f0e8d8; text-align: left; }
+  .ok { background: #e8f4e5; } .part { background: #fff4d9; } .no { background: #fbe6e3; } .hw { background: #e9eaf2; }
+  .box { border: 1px solid #d9cdb8; background: #fff; border-radius: 10px; padding: 12px 16px; margin: 14px 0; }
+  .warn { border-color: #e0a54a; background: #fff8ea; } .key { border-color: #c0482f; background: #fdf0ed; }
+  img { max-width: 100%; border: 1px solid #d9cdb8; border-radius: 8px; } figure { margin: 14px 0; } figcaption { font-size: 14px; color: #6b6354; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; } .grid img { width: 100%; }
+  code { background: #f0e8d8; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  .tag { display: inline-block; border-radius: 10px; padding: 0 9px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Kelvinscope+ 개발 보고서</h1>
+<p class="sub">2026-11-26 · 저장소 <code>/Users/bbqman/HermesAgents/ETC/FlirOneApp</code> · 브랜치 <code>dev/plus</code> · upstream Kelvinscope 0.3.0(GPL-3.0)을 기반으로 한 포크</p>
+
+<div class="box">
+<b>한 줄 요약</b><br>
+M0~M6, M8은 끝났고, M7(맥 뷰어)은 코드와 오프라인 테스트까지 끝났지만 <b>카메라가 응답을 멈춰서 실제 카메라로는 끝까지 확인하지 못했습니다(카메라를 뽑았다 다시 꽂아야 합니다)</b>.
+단위 테스트 <b>210개</b> 전부 통과(처음 150개), lint·디버그·릴리스(디버그 키 서명) 빌드 통과, 에뮬레이터 스모크에서 크래시 0·ANR 0.
+실제 폰(Fold8)과 아이폰에서 확인할 일은 <a href="../plus/device-checklist.md">실기기 체크리스트</a>에 모았습니다.
+</div>
+
+<div class="box key">
+<b>꼭 먼저 보세요 — 이 카메라의 Planck 상수가 앱 기본값과 다릅니다.</b><br>
+<code>_inbox/flir_official_gen3_20261126.jpg</code>(공식 앱 원본)의 구조를 읽어 보니 이 카메라의 값은 R1≈17652.65, O=−2658입니다. 앱 기본값(R1 16515.2, O −4387)으로는 온도가 어긋납니다(B 1435, F 1, R2 0.0125는 같음).
+앱에는 JPEG에서 상수를 가져오는 기능(설정 &gt; 보정)이 이미 있으니, 이 JPEG를 폰으로 옮겨 가져오시면 됩니다. 상수는 저장소에 넣지 않았고, 그 파일은 git에서 제외된 <code>_inbox/</code>에 그대로 있습니다(일련번호가 들어 있는 파일이라 내용을 문서나 로그에 옮기지 않았습니다).
+</div>
+
+<h2>1. 상급 모델 대비 기능표</h2>
+<p>FLIR ONE Pro, Edge Pro, C/E 시리즈에서 흔히 쓰는 기능을 기준으로, 이 포크에서 어디까지 되는지 정리했습니다.</p>
+<table>
+<tr><th>기능</th><th>상태</th><th>설명</th></tr>
+<tr class="ok"><td>측정점 여러 개</td><td>됨 (최대 9개)</td><td>upstream에 이미 있음. 이름을 붙일 수 있게 됨(M2).</td></tr>
+<tr class="ok"><td>측정 영역 (사각형·원형)</td><td>됨 (합쳐서 6개)</td><td>사각형과 타원, 영역별 최대·최소·평균. 탭하면 이름·모양·방사율 편집(M2).</td></tr>
+<tr class="ok"><td>영역별 개별 방사율</td><td>됨</td><td>금속 부분만 낮은 방사율을 주는 식으로 사용.</td></tr>
+<tr class="ok"><td>최고·최저점 자동 표시, 중심 측정점</td><td>됨</td><td>최고·최저는 기본 켜짐. 중심은 화면 아래 <b>중심</b> 칩으로 켜고 끔.</td></tr>
+<tr class="ok"><td>라인 프로파일, 등온선, 경보, 타임랩스, 온도 기록</td><td>됨 (upstream)</td><td>온도 기록 CSV에 중심·영역 열을 덧붙임.</td></tr>
+<tr class="ok"><td>방사율·반사 온도 조정</td><td>됨</td><td>촬영 후 재분석에서도 바꿀 수 있음(M3).</td></tr>
+<tr class="ok"><td>촬영 후 재분석 (라디오메트릭 사진 편집)</td><td>됨</td><td>앱 안 갤러리에서 열기 → 팔레트·방사율·반사 온도·측정 위치 변경 → 카드·CSV 다시 내보내기(M3).</td></tr>
+<tr class="part"><td>라디오메트릭 JPEG 내보내기</td><td>부분 (M6)</td><td>exiftool·Thermimage 같은 오픈 도구가 온도를 읽는 FLIR 형식 JPEG. 완전한 FLIR 파일은 아니라서 FLIR 공식 소프트웨어가 여는지는 확인 못 함.</td></tr>
+<tr class="ok"><td>동영상 녹화</td><td>됨 (M5)</td><td>측정 표시가 들어간 MP4 + 선택 시 원시 카운트(PGM 연속) 보관.</td></tr>
+<tr class="part"><td>MSX 비슷한 윤곽선 합성</td><td>됨, <b>특허 주의</b> (M8)</td><td>가시광 사진의 윤곽선을 열화상 위에 얹는 표시 옵션. upstream은 MSX가 특허라서 일부러 안 했던 기능이라, 공개 배포 전 검토 필요(아래 “결정 필요”).</td></tr>
+<tr class="ok"><td>다른 기기에서 보기 (아이폰·PC)</td><td>됨 (M4, 실기 미확인)</td><td>같은 Wi-Fi의 브라우저로 실시간 영상·온도·사진 저장. 앱 안 스위치로 켬, 기본 꺼짐.</td></tr>
+<tr class="part"><td>맥에서 직접 보기</td><td>부분 (M7)</td><td>맥용 도구는 만들었으나 카메라가 멈춰서 실기 확인 못 함.</td></tr>
+<tr class="ok"><td>한국어</td><td>됨 (M1)</td><td>전체 번역(원어민 검수 전).</td></tr>
+<tr class="no"><td>거리·습도·대기 보정 입력</td><td>안 함</td><td>앱은 1 m·습도 50 %·20 °C 가정으로 고정. 필요하면 다음 과제.</td></tr>
+<tr class="no"><td>PDF 보고서, 파노라마, 클라우드 연동</td><td>안 함</td><td>범위 밖.</td></tr>
+<tr class="hw"><td>해상도 160×120 (Pro) · 더 넓은 측정 범위 · 고정밀 사양</td><td>하드웨어 한계</td><td>이 카메라는 80×60 센서입니다. 확대해서 부드럽게 보여 줄 수는 있지만(M8) <b>정보가 늘어나는 것은 아니고</b>, 온도는 항상 원본 픽셀로만 읽습니다. 측정 가능 범위·정확도도 센서 사양에 묶여 있습니다(공개 사양 기준, 제가 확인한 것은 아님).</td></tr>
+<tr class="hw"><td>MFi/아이폰 직접 연결 앱</td><td>하드웨어·정책 한계</td><td>대신 LAN 뷰어(M4)로 아이폰 Safari에서 봅니다.</td></tr>
+</table>
+
+<h2>2. 마일스톤별 결과</h2>
+<table>
+<tr><th>단계</th><th>결과</th><th>핵심 내용</th></tr>
+<tr><td>M0 기반</td><td class="ok">완료</td><td>앱 ID <code>kr.bbqman.kelvinscope</code>, 이름 “Kelvinscope+”(upstream과 함께 설치 가능). 디버그 전용 <b>재생 소스</b>: 합성 장면(뜨거운 컵·창문·배관·금속 쟁반) 12프레임을 카메라 대신 9 fps로 흘려 에뮬레이터에서 전체 화면을 검증. 릴리스 빌드에는 재생 클래스·프레임이 없음.</td></tr>
+<tr><td>M1 한국어</td><td class="ok">완료</td><td>301개 문자열 번역, 언어 목록에 한국어. 라이트/다크·글꼴 200%·폴드 펼침 크기에서 확인. 글꼴 200%에서 잘리던 최소/최대 줄을 고침.</td></tr>
+<tr><td>M2 측정 도구</td><td class="ok">완료</td><td>타원 영역, 6개, 영역별 방사율, 이름, 중심 칩, 최고·최저 기본 켜짐, 기록 CSV 확장.</td></tr>
+<tr><td>M3 재분석</td><td class="ok">완료</td><td>저장 파일에 측정점·영역·선·팔레트를 기록(옛 파일도 그대로 열림), 열 때 파일의 방사율·반사 온도로 시작하고 끝나면 실시간 설정 복원, 갤러리(썸네일), 재저장 시 CSV 2종.</td></tr>
+<tr><td>M4 LAN 뷰어</td><td class="ok">완료 (실기 미확인)</td><td>JDK 소켓만으로 만든 서버, QR 코드(자체 구현), 한국어 웹 페이지. 보안 설계를 opus가 검토해 지적 대부분을 반영. 에뮬레이터에서 <code>nc</code>와 맥의 헤드리스 Chrome으로 실제 동작 확인.</td></tr>
+<tr><td>M5 동영상</td><td class="ok">완료</td><td>화면 그대로 H.264 MP4(880×1280, 63프레임/7.6초 확인), 셔터 길게 누르기로 시작·종료, 원시 카운트 PGM 연속.</td></tr>
+<tr><td>M6 FLIR JPEG</td><td class="ok">완료</td><td>exiftool이 Planck·방사율·촬영 시각·원시 열화상을 읽고, exiftool 값만으로 독립 계산한 온도가 앱 표시값과 일치(최소 7.3/최대 79.2 °C). opus 검토로 날짜 필드·자기 파일 가져오기 문제를 고침.</td></tr>
+<tr><td>M7 맥 뷰어</td><td class="part">부분 완료</td><td>IOKit로 시동 명령을 보내는 방법을 찾음(카메라가 요청을 받아들임). 그 뒤 카메라가 응답을 멈춰 프레임 읽기는 못 함 → <b>사용자 조치 필요</b>.</td></tr>
+<tr><td>M8 화질</td><td class="ok">완료</td><td>부드럽게(바이큐빅) / + 윤곽선 표시. 표시 전용임을 화면 문구·테스트로 보장.</td></tr>
+</table>
+
+<h3>테스트·빌드 (로그에서 읽은 값)</h3>
+<ul>
+<li>단위 테스트: 처음 <b>150</b>개 → 지금 <b>210</b>개, 실패 0, 건너뜀 0.</li>
+<li><code>./gradlew testDebugUnitTest lintDebug assembleDebug</code> 통과, <code>assembleRelease</code>(디버그 키 서명) 통과, <code>apksigner verify</code> 통과.</li>
+<li>APK: 디버그 <code>app/build/outputs/apk/debug/app-debug.apk</code> 1,642,487 바이트 · 릴리스 <code>app/build/outputs/apk/release/app-release.apk</code> 1,258,435 바이트.</li>
+<li>에뮬레이터 스모크(재생 소스 + monkey 400 이벤트): 크래시 0, ANR 0, 앱 쪽 오류 로그 없음.</li>
+<li>커밋: upstream 0.3.0 이후 <b>10개</b>(로컬만, push·merge·rebase 없음).</li>
+<li>맥 도구 오프라인 테스트 9개(파이썬 <code>tools/mac/flir_mac.py selftest</code>).</li>
+</ul>
+
+<h2>3. 화면 (에뮬레이터, 합성 장면)</h2>
+<div class="grid">
+<figure><img src="../plus/shots/m0-live.png" alt=""><figcaption>M0: 재생 소스로 영어 UI (뜨거운 컵·창문)</figcaption></figure>
+<figure><img src="../plus/shots/m2-live-ko-dark.png" alt=""><figcaption>M1·M2: 한국어, 타원 영역(이름 “컵”, 영역별 ε 0.60), 중심 C, 최고·최저</figcaption></figure>
+<figure><img src="../plus/shots/m2-edit-area-ko.png" alt=""><figcaption>M2: 영역을 탭하면 이름·모양·방사율 편집</figcaption></figure>
+<figure><img src="../plus/shots/m1-live-ko-light.png" alt=""><figcaption>M1: 라이트 테마</figcaption></figure>
+<figure><img src="../plus/shots/m1-live-ko-font200.png" alt=""><figcaption>M1: 글꼴 200%</figcaption></figure>
+<figure><img src="../plus/shots/m3-gallery.png" alt=""><figcaption>M3: 저장된 스냅샷 갤러리(썸네일)</figcaption></figure>
+<figure><img src="../plus/shots/m3-review.png" alt=""><figcaption>M3: 열면 촬영 때의 측정 배치로 열림 ([SNAPSHOT])</figcaption></figure>
+<figure><img src="../plus/shots/m4-lan-settings-en.png" alt=""><figcaption>M4: LAN 뷰어 설정과 QR (토큰 가림)</figcaption></figure>
+<figure><img src="../plus/shots/m4-lan-page-ko.png" alt=""><figcaption>M4: 브라우저에서 본 뷰어 페이지(맥 Chrome)</figcaption></figure>
+</div>
+<figure><img src="../plus/shots/m1-live-ko-fold-light.png" alt=""><figcaption>M1: 폴드 펼침 크기(1812×2176), 라이트</figcaption></figure>
+<figure><img src="../plus/shots/m8-smooth-vs-edges.png" alt=""><figcaption>M8: 왼쪽 부드럽게, 오른쪽 + 윤곽선(합성 가시광 사진)</figcaption></figure>
+<figure><img src="../plus/shots/final-settings-ko-strip.png" alt=""><figcaption>한국어 설정 화면 전체(위에서 아래로 4장)</figcaption></figure>
+
+<h2>4. 제가 정한 잠정 결정과 되돌리는 법</h2>
+<p>자세한 근거는 <code>docs/plus/decisions.md</code>(D-01~D-17)에 있습니다.</p>
+<table>
+<tr><th>번호</th><th>결정</th><th>되돌리기</th></tr>
+<tr><td>D-01</td><td>앱 이름 “Kelvinscope+”, ID <code>kr.bbqman.kelvinscope</code></td><td><code>strings.xml</code>의 <code>app_name</code>, <code>build.gradle.kts</code>의 applicationId</td></tr>
+<tr><td>D-02</td><td>재생 소스는 debug 소스셋에만</td><td><code>app/src/debug</code> 삭제</td></tr>
+<tr><td>D-04</td><td>글꼴 배율 1.6 초과면 <b>중심</b> 칩 숨김</td><td><code>CENTER_CHIP_MAX_FONT_SCALE</code></td></tr>
+<tr><td>D-05~D-08</td><td>영역 6개·모양·영역별 ε, 최고·최저 기본 켜짐, 중심 점, 기록 CSV 열 추가</td><td>각 기능별 코드(M2 커밋)</td></tr>
+<tr><td>D-10~D-12</td><td>재분석은 파일 값으로 시작·종료 시 복원, 재저장 시 CSV 2종, 갤러리</td><td><code>startReview</code>/<code>endReview</code>, <code>showGallery</code></td></tr>
+<tr><td>D-13</td><td>“네트워크 없음” 원칙 변경: LAN 뷰어, 권한 3개 추가</td><td>설정 행·매니페스트 권한 3줄·<code>Lan*.kt</code> 삭제</td></tr>
+<tr><td>D-14</td><td>동영상은 셔터 길게 누르기/설정 행, 백그라운드면 종료·저장</td><td><code>VideoRecorder</code>, 설정 행</td></tr>
+<tr><td>D-15</td><td>라디오메트릭 JPEG는 선택 기능(기본 꺼짐), 자기 파일은 상수 가져오기 거부</td><td><code>FffWriter</code>, 설정 행</td></tr>
+<tr><td>D-16</td><td>맥: IOKit 인터페이스 컨트롤 파이프 우회</td><td><code>tools/mac</code> 삭제</td></tr>
+<tr><td>D-17</td><td>화면 표시 옵션과 윤곽선 모드</td><td><code>DetailMode.EDGES</code>, <code>Compositor.composeEdges</code></td></tr>
+</table>
+
+<h2>5. 사용자가 결정해 주셔야 할 것</h2>
+<div class="box warn"><b>① 앱 이름</b> — 지금은 잠정으로 “Kelvinscope+”입니다. 바꾸려면 <code>strings.xml</code>의 한 줄(6개 언어 파일 모두)과 아이콘 정도입니다.</div>
+<div class="box warn"><b>② upstream에 한국어 번역을 PR로 기여할지</b> — 번역(<code>values-ko</code>)은 독립 파일이라 기여하기 쉽습니다. 다만 원어민 검수 전이고, 새 문자열을 7개 언어로 넣느라 다른 4개 언어(독·스·프·포)와 러시아어 번역도 제가 기계 수준으로 썼으니 기여 전에 검수가 필요합니다.</div>
+<div class="box warn"><b>③ 공개 저장소·배포 여부</b> — 배포하려면: GPL-3.0 의무(소스 제공, 고지 유지: NOTICE에 이 포크를 추가해 둠), FLIR 상표 표기(“호환 대상” 표시만), <b>MSX 비슷한 윤곽선 모드의 특허 검토</b>(제가 특허 상태를 확인하지 못했습니다), LAN 뷰어의 평문 통신 한계 고지(README에 적음)를 점검해야 합니다.</div>
+<div class="box warn"><b>④ 상수 가져오기용 원본 JPEG</b> — 이미 <code>_inbox</code>에 있는 파일이 그것으로 보입니다(위 빨간 상자 참고). 이 파일을 폰으로 옮겨 가져오기를 해 주세요. 폰에서 가져온 뒤 얼음물·끓는 물로 확인하는 순서는 체크리스트에 있습니다.</div>
+<div class="box warn"><b>⑤ 맥 뷰어(M7)</b> — 카메라를 맥에서 뽑았다 다시 꽂고 전원을 켠 뒤 <code>tools/mac/README.md</code> 순서로 한 번 시험해 주세요. 결과를 알려 주시면 이어서 마무리하겠습니다.</div>
+
+<h2>6. 제가 확인하지 못한 것 (솔직한 목록)</h2>
+<ul>
+<li><b>실제 카메라로는 앱을 한 번도 돌려 보지 못했습니다.</b> 모든 화면 검증은 합성 장면(재생 소스) 기준입니다. 온도 일치(얼음물·끓는 물·공식 앱 비교)는 폰에서 확인해 주셔야 합니다.</li>
+<li>아이폰 Safari에서 영상(MJPEG)·쿠키가 되는지, Fold8(Android 17)의 “주변 기기” 권한 대화상자 문구는 미확인입니다(에뮬레이터 API 37에서는 동작).</li>
+<li>FLIR 공식 소프트웨어·flirpy로 라디오메트릭 JPEG를 여는 것은 미확인입니다.</li>
+<li>M7은 위처럼 부분 완료입니다. 이 과정에서 제가 인터페이스 0에 시험 요청을 보낸 뒤 카메라가 응답을 멈췄을 가능성이 큽니다(이미 맥에서 꼬여 있었을 수도 있습니다). 그래서 문서에 “인터페이스 0에는 요청을 보내지 말 것”이라고 적어 두었습니다.</li>
+<li>한국어 번역의 용어(방사율, 반사 온도, 등온선, 측정 영역, 결로·곰팡이 위험, 단열 지수)는 업계 통용어로 맞췄지만 원어민·현업 검수는 거치지 않았습니다.</li>
+<li>다중 하위 에이전트 작업(번역, QR, 보안·형식 검토)의 결과는 제가 직접 빌드·테스트·실행으로 다시 확인했습니다(QR은 OpenCV 복호화, 서버는 실제 소켓 테스트).</li>
+</ul>
+
+<h2>7. 참고 링크</h2>
+<ul>
+<li><a href="../plus/progress.md">진행표 (docs/plus/progress.md)</a></li>
+<li><a href="../plus/decisions.md">결정 기록 (docs/plus/decisions.md)</a></li>
+<li><a href="../plus/device-checklist.md">실기기 체크리스트 (docs/plus/device-checklist.md)</a></li>
+<li><a href="../../tools/mac/README.md">맥 도구 (tools/mac/README.md)</a></li>
+</ul>
+</body>
+</html>
