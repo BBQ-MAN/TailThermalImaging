@@ -9,7 +9,7 @@
 | M1 한국어 | 완료 | `values-ko`(301개+M2 8개), 언어 목록에 한국어, 스크린샷 `docs/plus/shots/m1-*`(다크/라이트/글꼴 200%/폴드 펼침 크기). 번역은 원어민 검수 전 |
 | M2 측정 도구 | 완료 | 타원·사각형 합계 6개, 영역별 방사율, 이름 편집(탭), 중심 칩, 최고·최저 기본 켜짐, 온도 기록 CSV 확장. D-04…D-09. M1과 한 커밋 |
 | M3 재분석 | 완료 | `MeasurementLayout`(PGM 머리말 확장), 갤러리, 리뷰 시작/종료 복원, 재내보내기 CSV 2종. D-10…D-12. 스크린샷 `docs/plus/shots/m3-*` |
-| M4 LAN 뷰어 | 대기 | |
+| M4 LAN 뷰어 | 완료 | `LanProtocol`/`LanServer`(JDK 소켓)/`LanController`, `QrCode`(하위 에이전트, OpenCV로 복호화 확인), 웹 페이지 `assets/lan/index.html`, 보안 검토(opus) 반영. 에뮬레이터: nc·맥 헤드리스 Chrome으로 확인. D-13 |
 | M5 동영상 | 대기 | |
 | M6 FLIR JPEG | 대기 | |
 | M7 맥 뷰어 | 대기 | |

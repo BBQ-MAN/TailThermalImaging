@@ -1,4 +1,21 @@
-# Kelvinscope — for FLIR ONE
+# Kelvinscope+ — a fork of Kelvinscope for FLIR ONE
+
+> **Kelvinscope+** is a fork of [fluxfilament/kelvinscope](https://github.com/fluxfilament/kelvinscope)
+> 0.3.0 by BBQ-MAN (GPL-3.0, like upstream; see NOTICE). It installs beside the original
+> (`kr.bbqman.kelvinscope`) and adds a Korean interface, elliptical measurement areas with
+> their own emissivity and names, re-analysis of saved snapshots, and an **optional LAN viewer**.
+> What changed and why: `docs/plus/decisions.md` and `docs/plus/progress.md`.
+>
+> **This fork does not keep upstream's "no network" rule.** The LAN viewer is off by default;
+> when switched on in Settings it opens a small HTTP server on the phone's Wi-Fi address so a
+> browser on the same network can watch the picture. It asks for `INTERNET`,
+> `ACCESS_NETWORK_STATE` and (Android 17) `ACCESS_LOCAL_NETWORK`; it uses a fresh random token
+> in the address each time, answers only the same subnet, is not encrypted, and stops when the
+> app leaves the screen. Details and the threat model: `docs/plus/decisions.md` D-13.
+
+The text below is upstream's README; where it says "no network" or "one permission", read the
+note above.
+
 
 [![CI](https://github.com/fluxfilament/kelvinscope/actions/workflows/ci.yml/badge.svg)](https://github.com/fluxfilament/kelvinscope/actions/workflows/ci.yml)
 
@@ -32,10 +49,10 @@ camera the app works with.
   by the official app, then correct readings against melting ice,
   boiling water or a contact thermometer.
 - Palettes: grayscale, iron, rainbow, arctic and lava. Interface in English,
-  Russian, German, Spanish, French and Portuguese (the last four
+  Korean (Kelvinscope+), Russian, German, Spanish, French and Portuguese (the last four
   machine-assisted and not yet reviewed by native speakers; corrections welcome).
-- **No network, and one permission: vibration**, for the alarm (granted
-  at install, no prompt). Snapshots go through the system
+- **Upstream: no network, and one permission: vibration**, for the alarm (granted
+  at install, no prompt). *In Kelvinscope+ the LAN viewer adds network permissions, see the note at the top.* Snapshots go through the system
   media store, and a JPEG for calibration is opened through the system
   file picker, one file at a time. Settings are left out of the cloud
   backup; a direct transfer to a new phone carries them.

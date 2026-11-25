@@ -353,4 +353,11 @@
     <string name="gallery_title">Capturas guardadas</string>
     <string name="gallery_empty">Aún no hay capturas guardadas. Haga una con el botón del obturador o elija un archivo de otro sitio.</string>
     <string name="gallery_other_file">Otro archivo…</string>
+    <string name="row_lan">Visor en red local</string>
+    <string name="lan_off">Desactivado. Muestra la imagen en vivo en el navegador de otro teléfono u ordenador en la misma Wi-Fi.</string>
+    <string name="lan_on">Activado. Escanee el código o abra la dirección en un dispositivo de la misma Wi-Fi.</string>
+    <string name="lan_note">Sin cifrar: cualquiera en esta red que conozca la dirección puede mirar. La dirección cambia cada vez que se activa y se detiene al salir la app de la pantalla, tras 10 minutos inactivo o al cambiar de Wi-Fi.</string>
+    <string name="lan_no_wifi">Conéctese primero a una red Wi-Fi. No se admite compartir una zona Wi-Fi desde este teléfono.</string>
+    <string name="lan_permission_denied">El visor necesita acceso a la red local, que fue denegado.</string>
+    <string name="lan_qr_description">Código QR de la dirección del visor</string>
 </resources>

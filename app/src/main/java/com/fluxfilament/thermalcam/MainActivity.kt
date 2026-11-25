@@ -141,6 +141,8 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         const val CENTER_CHIP_MAX_FONT_SCALE = 1.6f
         const val REQUEST_COUNTS = 42
         const val REQUEST_CSV = 43
+        const val REQUEST_LAN = 44
+        const val PERMISSION_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
         const val REVIEW_REFRESH_MS = 120L
         const val STATE_IN_SETTINGS = "inSettings"
         const val THEME_DARK = "dark"
@@ -209,6 +211,8 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     private lateinit var usbManager: UsbManager
     private lateinit var camera: FlirOneCamera
+
+    private var lan: LanController? = null
 
     /** A debug build's recorded scene, standing in for the camera; see [startPlaybackIfAsked]. */
     private var playback: FrameSource? = null
@@ -904,6 +908,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         findViewById<View>(R.id.rowSpotLog).setOnClickListener { toggleSpotLog() }
         buildTimelapseOptions()
         findViewById<View>(R.id.rowOpenSnapshot).setOnClickListener { showGallery() }
+        findViewById<View>(R.id.rowLan).setOnClickListener { toggleLan() }
         findViewById<View>(R.id.rowExportCsv).setOnClickListener { pickCounts(REQUEST_CSV) }
         showLine = prefs.getBoolean(PREF_LINE, false)
         refreshLineSummary()
@@ -1455,6 +1460,93 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         if (!calibration.onActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data)
         }
+    }
+
+    // --- LAN viewer ------------------------------------------------------------------
+
+    private fun toggleLan() {
+        if (lan?.running == true) {
+            stopLan()
+            return
+        }
+        // Android 17 asks apps that target it before they accept a connection from the
+        // local network; older versions have no such permission to ask for.
+        if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(PERMISSION_LOCAL_NETWORK) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(PERMISSION_LOCAL_NETWORK), REQUEST_LAN)
+            return
+        }
+        startLan()
+    }
+
+    @Deprecated("Activity has no result API of its own; this is still the way for it")
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQUEST_LAN) return
+        if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startLan()
+        else toast(getString(R.string.lan_permission_denied))
+    }
+
+    private fun startLan() {
+        val controller = lan ?: LanController(
+            this,
+            assets.open("lan/index.html").use { it.readBytes() },
+            { onLog(it) },
+            { runOnUiThread { refreshLan() } },
+        ).also { lan = it }
+        if (!controller.start()) toast(getString(R.string.lan_no_wifi))
+        refreshLan()
+    }
+
+    private fun stopLan() {
+        lan?.stop()
+        if (!isDestroyed) refreshLan()
+    }
+
+    /** The row's state, and the address with its QR code while the viewer runs. */
+    private fun refreshLan() {
+        val url = lan?.server?.url()
+        findViewById<Switch>(R.id.lanSwitch).isChecked = url != null
+        findViewById<TextView>(R.id.lanSummary).setText(if (url != null) R.string.lan_on else R.string.lan_off)
+        findViewById<View>(R.id.lanDetails).visibility = if (url != null) View.VISIBLE else View.GONE
+        if (url == null) return
+        findViewById<TextView>(R.id.lanUrl).text = url
+        findViewById<ImageView>(R.id.lanQr).setImageBitmap(qrBitmap(url))
+    }
+
+    /** The address as a QR code: ten pixels a module, four modules of white round it. */
+    private fun qrBitmap(text: String): Bitmap {
+        val m = QrCode.encode(text)
+        val px = 10
+        val quiet = 4
+        val side = (m.size + 2 * quiet) * px
+        val pixels = IntArray(side * side) { Color.WHITE }
+        for (y in 0 until m.size) for (x in 0 until m.size) {
+            if (!m[x, y]) continue
+            for (dy in 0 until px) for (dx in 0 until px) {
+                pixels[((y + quiet) * px + dy) * side + (x + quiet) * px + dx] = Color.BLACK
+            }
+        }
+        return Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888)
+    }
+
+    /** One frame to whoever is watching: the picture as the screen turns it, and its readings. */
+    private fun offerLan(frame: ThermalFrame, thermal: Bitmap, spots: List<SpotLabel>) {
+        val controller = lan ?: return
+        if (controller.server?.wantsFrames() != true) return
+        val e = Extremes.of(frame)
+        val calibration = planck
+        val json = buildString {
+            append("{\"min\":").append(LanProtocol.jsonString("${dec(calibration.rawToCelsius(e.coldRaw))}°C"))
+            append(",\"max\":").append(LanProtocol.jsonString("${dec(calibration.rawToCelsius(e.hotRaw))}°C"))
+            append(",\"emissivity\":").append(LanProtocol.jsonString(dec(calibration.emissivity, 2)))
+            append(",\"spots\":[")
+            append(spots.joinToString(",") { "{\"n\":${LanProtocol.jsonString(it.tag)},\"v\":${LanProtocol.jsonString(it.text)}}" })
+            append("],\"areas\":[")
+            append(areaLabels(frame).joinToString(",") { "{\"n\":${LanProtocol.jsonString(it.tag)},\"v\":${LanProtocol.jsonString(it.text)}}" })
+            append("]}")
+        }
+        controller.offer(ViewTransform.orient(thermal, viewRotation, mirrored), json)
     }
 
     // --- reviewing a saved snapshot ------------------------------------------------
@@ -2047,6 +2139,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     }
 
     private fun refreshSummaries() {
+        refreshLan()
         languageSummary.text = languageName(AppLanguage.current(this, prefs))
         val eps = planck.emissivity
         val nearest = nearestPreset(eps)
@@ -2310,6 +2403,16 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         orientationListener.disable()
     }
 
+    /**
+     * The LAN viewer is for the foreground only: leaving the screen ends it, and the next
+     * switch-on makes a new address. A rotation or a window resize is not leaving (the
+     * activity declares them as configuration changes and is not recreated for them).
+     */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) stopLan()
+    }
+
     private fun turnInterface(turn: Int) {
         if (turn == windowTurn) return
         windowTurn = turn
@@ -2330,6 +2433,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         if (timelapse != null) pickTimelapse(0L)
         tone?.release()
         tone = null
+        stopLan()
         super.onDestroy()
         camera.stop()
         playback?.stop()
@@ -2462,6 +2566,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         val areaMarks = if (showing == Screen.LIVE) areaLabels(frame) else emptyList()
         val lineMark = if (showing == Screen.LIVE) lineLabel(frame) else null
         val trendMark = if (showing == Screen.LIVE && spotLog != null && reviewing == null) trendSnapshot else null
+        if (lan != null) offerLan(frame, thermal, labels)
         val zone = if (showing == Screen.CALIBRATION) calibration.zoneCelsius(frame) else Double.NaN
         if (repaintPending.compareAndSet(false, true)) {
             runOnUiThread {

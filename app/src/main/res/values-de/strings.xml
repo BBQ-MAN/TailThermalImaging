@@ -351,4 +351,11 @@
     <string name="gallery_title">Gespeicherte Aufnahmen</string>
     <string name="gallery_empty">Noch keine gespeicherten Aufnahmen. Mit dem Auslöser aufnehmen oder eine Datei von woanders wählen.</string>
     <string name="gallery_other_file">Andere Datei …</string>
+    <string name="row_lan">LAN-Betrachter</string>
+    <string name="lan_off">Aus. Zeigt das Livebild im Browser eines anderen Telefons oder Computers im selben WLAN.</string>
+    <string name="lan_on">An. Code scannen oder die Adresse auf einem Gerät im selben WLAN öffnen.</string>
+    <string name="lan_note">Nicht verschlüsselt: Jeder in diesem Netz, der die Adresse kennt, kann zusehen. Die Adresse ändert sich bei jedem Einschalten; es endet, wenn die App den Bildschirm verlässt, nach 10 Minuten Leerlauf oder bei einem WLAN-Wechsel.</string>
+    <string name="lan_no_wifi">Zuerst mit einem WLAN verbinden. Ein Hotspot dieses Telefons wird nicht unterstützt.</string>
+    <string name="lan_permission_denied">Der Betrachter braucht Zugriff auf das lokale Netzwerk; er wurde verweigert.</string>
+    <string name="lan_qr_description">QR-Code der Betrachter-Adresse</string>
 </resources>

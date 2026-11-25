@@ -12,6 +12,18 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!--
+        The LAN viewer (off by default, switched on in settings): a server on the Wi-Fi
+        address, for a browser on the same network. INTERNET to open a socket at all,
+        ACCESS_NETWORK_STATE to find the Wi-Fi address and notice it going away, and
+        ACCESS_LOCAL_NETWORK, which Android 17 asks of apps that target it before they
+        take a connection from the local network; it is requested when the viewer is
+        first switched on, not at install. See docs/plus/decisions.md D-13.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <!--
         Backup: no cloud copy of the settings, but a direct transfer to a new phone
         carries them, so the camera's constants and calibration are not lost. The
         rules differ by Android version; see res/xml/data_extraction_rules.xml.

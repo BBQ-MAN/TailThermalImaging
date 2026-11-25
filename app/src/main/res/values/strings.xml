@@ -353,4 +353,11 @@
     <string name="gallery_title">Saved snapshots</string>
     <string name="gallery_empty">No saved snapshots yet. Take one with the shutter button, or pick a file from elsewhere.</string>
     <string name="gallery_other_file">Other file…</string>
+    <string name="row_lan">LAN viewer</string>
+    <string name="lan_off">Off. Shows the live picture in a browser on another phone or computer on the same Wi-Fi.</string>
+    <string name="lan_on">On. Scan the code or open the address on a device on the same Wi-Fi.</string>
+    <string name="lan_note">Not encrypted: anyone on this network who gets the address can watch. The address changes every time it is switched on, and it stops when the app leaves the screen, after 10 idle minutes, or when the Wi-Fi changes.</string>
+    <string name="lan_no_wifi">Connect to a Wi-Fi network first. Sharing a hotspot from this phone is not supported.</string>
+    <string name="lan_permission_denied">The viewer needs access to the local network, which was refused.</string>
+    <string name="lan_qr_description">QR code of the viewer\'s address</string>
 </resources>

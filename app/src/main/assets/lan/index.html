@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- Kelvinscope+ LAN viewer page. Static: nothing from the request is ever put into it. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Kelvinscope+</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #14110d; color: #efe7d8; font: 16px/1.4 -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif;
+         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  header { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; }
+  h1 { font-size: 15px; letter-spacing: .08em; margin: 0; color: #d6a56a; }
+  #state { font-size: 13px; color: #9b9181; }
+  #state.ok { color: #6fcf97; } #state.bad { color: #eb5757; }
+  #pic { width: 100%; background: #000; display: block; max-height: 62vh; object-fit: contain; }
+  .range { display: flex; justify-content: space-between; padding: 8px 14px; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .range small { display: block; font-size: 12px; font-weight: 400; color: #9b9181; letter-spacing: .08em; }
+  #cold { color: #56b6f7; } #hot { color: #f2994a; text-align: right; }
+  ul { list-style: none; margin: 0; padding: 0 14px; }
+  li { display: flex; justify-content: space-between; border-top: 1px solid #2c261e; padding: 7px 0; font-variant-numeric: tabular-nums; white-space: pre-line; }
+  li b { color: #d6a56a; margin-right: 12px; }
+  .bar { display: flex; gap: 10px; padding: 14px; }
+  button { flex: 1; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #5a4630; background: #231d15; color: #efe7d8; }
+  p.note { margin: 0 14px 14px; font-size: 13px; color: #9b9181; }
+</style>
+</head>
+<body>
+<header><h1>KELVINSCOPE+</h1><span id="state">…</span></header>
+<img id="pic" alt="">
+<div class="range">
+  <div id="cold"><small id="lcold">MIN</small><span>–</span></div>
+  <div id="hot"><small id="lhot">MAX</small><span>–</span></div>
+</div>
+<ul id="list"></ul>
+<div class="bar">
+  <button id="save">사진 저장</button>
+  <button id="full">전체 화면</button>
+</div>
+<p class="note" id="hint"></p>
+<script>
+(function () {
+  var ko = (navigator.language || "").toLowerCase().indexOf("ko") === 0;
+  var T = ko ? { min: "최저", max: "최고", live: "실시간", lost: "연결 끊김 · 다시 연결 중", save: "사진 저장", full: "전체 화면",
+                 hint: "저장: 열린 사진을 길게 눌러 ‘사진에 추가’를 고르세요. 앱에서 뷰어를 끄면 연결이 끊깁니다.", emi: "방사율" }
+             : { min: "MIN", max: "MAX", live: "LIVE", lost: "Disconnected · retrying", save: "Save photo", full: "Full screen",
+                 hint: "To save: long-press the photo that opens and choose Add to Photos. Switching the viewer off in the app ends this connection.", emi: "Emissivity" };
+  document.documentElement.lang = ko ? "ko" : "en";
+  var $ = function (id) { return document.getElementById(id); };
+  $("lcold").textContent = T.min; $("lhot").textContent = T.max;
+  $("save").textContent = T.save; $("full").textContent = T.full; $("hint").textContent = T.hint;
+
+  // The token, if the address still carries it; otherwise the browser sends the cookie the page came with.
+  var t = new URLSearchParams(location.search).get("t");
+  var q = t ? "?t=" + encodeURIComponent(t) : "";
+  if (t && history.replaceState) history.replaceState(null, "", location.pathname);
+
+  var pic = $("pic"), state = $("state"), n = 0, lastOk = 0;
+  function start() { pic.src = "stream.mjpg" + (q ? q + "&" : "?") + "r=" + (n++); }
+  pic.onerror = function () { state.textContent = T.lost; state.className = "bad"; setTimeout(start, 1500); };
+  start();
+
+  function row(name, text) {
+    var li = document.createElement("li");
+    var b = document.createElement("b"); b.textContent = name;
+    var s = document.createElement("span"); s.textContent = text;
+    li.appendChild(b); li.appendChild(s); return li;
+  }
+  function poll() {
+    fetch("readings.json" + q, { cache: "no-store", credentials: "same-origin" })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) {
+        lastOk = Date.now();
+        state.textContent = T.live + (d.emissivity ? " · ε " + d.emissivity : ""); state.className = "ok";
+        if (d.min != null) $("cold").lastChild.textContent = d.min;
+        if (d.max != null) $("hot").lastChild.textContent = d.max;
+        var list = $("list"); list.textContent = "";
+        (d.spots || []).forEach(function (s) { list.appendChild(row(s.n, s.v)); });
+        (d.areas || []).forEach(function (a) { list.appendChild(row(a.n, a.v)); });
+      })
+      .catch(function () { if (Date.now() - lastOk > 4000) { state.textContent = T.lost; state.className = "bad"; } })
+      .then(function () { setTimeout(poll, 500); });
+  }
+  poll();
+
+  $("save").onclick = function () { window.open("snapshot.jpg" + q, "_blank"); };
+  $("full").onclick = function () {
+    var e = pic; (e.requestFullscreen || e.webkitRequestFullscreen || function () {}).call(e);
+  };
+})();
+</script>
+</body>
+</html>

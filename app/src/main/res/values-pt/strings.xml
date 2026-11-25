@@ -353,4 +353,11 @@
     <string name="gallery_title">Capturas guardadas</string>
     <string name="gallery_empty">Ainda não há capturas guardadas. Tire uma com o botão do obturador ou escolha um ficheiro de outro local.</string>
     <string name="gallery_other_file">Outro ficheiro…</string>
+    <string name="row_lan">Visualizador em rede local</string>
+    <string name="lan_off">Desativado. Mostra a imagem em direto no navegador de outro telemóvel ou computador na mesma rede Wi-Fi.</string>
+    <string name="lan_on">Ativado. Leia o código ou abra o endereço num dispositivo na mesma rede Wi-Fi.</string>
+    <string name="lan_note">Sem cifragem: qualquer pessoa nesta rede que tenha o endereço pode ver. O endereço muda sempre que é ativado e para quando a app sai do ecrã, após 10 minutos sem uso ou ao mudar de Wi-Fi.</string>
+    <string name="lan_no_wifi">Ligue-se primeiro a uma rede Wi-Fi. Partilhar um ponto de acesso a partir deste telemóvel não é suportado.</string>
+    <string name="lan_permission_denied">O visualizador precisa de acesso à rede local, que foi recusado.</string>
+    <string name="lan_qr_description">Código QR do endereço do visualizador</string>
 </resources>

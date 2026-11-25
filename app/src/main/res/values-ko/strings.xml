@@ -346,4 +346,11 @@
     <string name="gallery_title">저장된 스냅샷</string>
     <string name="gallery_empty">저장된 스냅샷이 아직 없습니다. 셔터 버튼으로 촬영하거나 다른 위치의 파일을 선택하세요.</string>
     <string name="gallery_other_file">다른 파일…</string>
+    <string name="row_lan">LAN 뷰어</string>
+    <string name="lan_off">꺼짐. 같은 Wi-Fi의 다른 휴대폰이나 컴퓨터 브라우저에서 실시간 열화상을 봅니다.</string>
+    <string name="lan_on">켜짐. 같은 Wi-Fi의 기기에서 QR 코드를 스캔하거나 주소를 여세요.</string>
+    <string name="lan_note">암호화되지 않습니다. 이 네트워크에서 주소를 아는 사람은 누구나 볼 수 있습니다. 주소는 켤 때마다 바뀌고, 앱이 화면에서 벗어나거나 10분 동안 아무도 보지 않거나 Wi-Fi가 바뀌면 자동으로 꺼집니다.</string>
+    <string name="lan_no_wifi">먼저 Wi-Fi에 연결하세요. 이 휴대폰의 핫스팟 공유는 지원하지 않습니다.</string>
+    <string name="lan_permission_denied">뷰어에는 로컬 네트워크 접근 권한이 필요한데 거부되었습니다.</string>
+    <string name="lan_qr_description">뷰어 주소의 QR 코드</string>
 </resources>

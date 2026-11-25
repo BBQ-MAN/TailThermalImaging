@@ -353,4 +353,11 @@
     <string name="gallery_title">Captures enregistrées</string>
     <string name="gallery_empty">Aucune capture enregistrée. Prenez-en une avec le déclencheur ou choisissez un fichier ailleurs.</string>
     <string name="gallery_other_file">Autre fichier…</string>
+    <string name="row_lan">Visionneuse réseau local</string>
+    <string name="lan_off">Désactivé. Affiche l\'image en direct dans le navigateur d\'un autre téléphone ou ordinateur sur le même Wi-Fi.</string>
+    <string name="lan_on">Activé. Scannez le code ou ouvrez l\'adresse sur un appareil du même Wi-Fi.</string>
+    <string name="lan_note">Non chiffré : toute personne sur ce réseau qui connaît l\'adresse peut regarder. L\'adresse change à chaque activation ; il s\'arrête quand l\'app quitte l\'écran, après 10 minutes d\'inactivité ou si le Wi-Fi change.</string>
+    <string name="lan_no_wifi">Connectez-vous d\'abord à un réseau Wi-Fi. Le partage de connexion depuis ce téléphone n\'est pas pris en charge.</string>
+    <string name="lan_permission_denied">La visionneuse a besoin d\'accéder au réseau local, ce qui a été refusé.</string>
+    <string name="lan_qr_description">Code QR de l\'adresse de la visionneuse</string>
 </resources>
