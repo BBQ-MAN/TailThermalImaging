@@ -12,7 +12,7 @@
 | M4 LAN 뷰어 | 완료 | `LanProtocol`/`LanServer`(JDK 소켓)/`LanController`, `QrCode`(하위 에이전트, OpenCV로 복호화 확인), 웹 페이지 `assets/lan/index.html`, 보안 검토(opus) 반영. 에뮬레이터: nc·맥 헤드리스 Chrome으로 확인. D-13 |
 | M5 동영상 | 완료 | `VideoRecorder`(MediaCodec Surface + MediaMuxer), 셔터 길게 누르기·설정 행, 원시 카운트 PGM 시퀀스 옵션. D-14 |
 | M6 FLIR JPEG | 완료 | `FffWriter`(+테스트 8개), exiftool·fff_parse·독립 raw2temp로 왕복 검증, opus 검토 반영. D-15 |
-| M7 맥 뷰어 | 대기 | |
+| M7 맥 뷰어 | **부분 완료 — 사용자 조치 필요** | IOKit 우회(`flir_ctl.c`)는 요청 수락까지 확인, 프레임 읽기는 카메라가 응답을 멈춰 못 함. **카메라를 뽑았다 다시 꽂고 전원을 켠 뒤** `tools/mac/README.md` 순서로 `record`/`view` 시험 필요. 코드·오프라인 테스트 9개는 완료. D-16 |
 | M8 화질 | 대기 | |
 
 ## 재생 소스 사용법 (에뮬레이터)
