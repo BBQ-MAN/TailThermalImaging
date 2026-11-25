@@ -369,4 +369,6 @@
     <string name="video_saved">Видео сохранено · %1$s</string>
     <string name="video_not_ready">Изображение ещё не на экране.</string>
     <string name="state_rec">[ЗАП]</string>
+    <string name="row_rjpeg">Сохранять также радиометрический JPEG</string>
+    <string name="rjpeg_note">К каждому снимку - JPEG в файловой структуре FLIR (Pictures/Kelvinscope/radiometric), из которого exiftool, Thermimage и подобные программы читают температуры. Это не полный файл FLIR: программы самой FLIR могут его не открыть.</string>
 </resources>

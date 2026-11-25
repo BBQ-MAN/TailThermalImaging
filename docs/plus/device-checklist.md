@@ -33,3 +33,11 @@
 - [ ] 영상 속도가 실제와 같다(9 fps 원본). 5분 이상 녹화해도 발열·끊김이 심하지 않다.
 - [ ] 설정의 "원시 카운트도 함께 저장"을 켜고 녹화하면 Pictures/Kelvinscope/raw에 같은 이름의 `.pgm`이 생긴다(여러 장이 이어진 파일).
 - [ ] 녹화 중 홈으로 나가면 녹화가 끝나고 그때까지의 영상이 저장된다.
+
+## M6 라디오메트릭 JPEG
+- [ ] 설정의 "라디오메트릭 JPEG도 저장"을 켜고 촬영 → Pictures/Kelvinscope/radiometric에 JPEG가 생긴다(폰 갤러리에서는 일반 열화상 사진으로 보인다).
+- [ ] 맥에서 `exiftool -Planck* -RawThermalImage -DateTimeOriginal 파일.jpg`로 상수·촬영 시각이 나오고, `python3 tools/plus/verify_rjpeg.py 파일.jpg`의 최저/최고가 촬영 당시 앱 화면과 같다.
+- [ ] (선택) 공식 FLIR 앱·FLIR Tools로 열어 본다 — 열리지 않아도 정상(완전한 FLIR 파일이 아님). 열린다면 알려 주세요.
+
+## ★ 이 카메라의 Planck 상수 (중요)
+- [ ] `_inbox/flir_official_gen3_20261126.jpg`(공식 앱 원본)에 든 이 카메라의 상수는 앱 기본값(R1 16515.2, O −4387)과 **다르다**(R1≈17652.65, O=−2658; B·F·R2는 같음). 기본값 그대로 쓰면 온도가 어긋난다. 이 JPEG를 폰으로 옮겨 앱의 설정 > 보정(Calibration) > 상수 가져오기에서 불러온 뒤 얼음물(0 °C)·끓는 물(100 °C 근처)로 확인한다. (상수는 저장소에 넣지 않았다. 파일은 git에서 제외된 `_inbox/`에 그대로 있다.)

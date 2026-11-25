@@ -11,7 +11,7 @@
 | M3 재분석 | 완료 | `MeasurementLayout`(PGM 머리말 확장), 갤러리, 리뷰 시작/종료 복원, 재내보내기 CSV 2종. D-10…D-12. 스크린샷 `docs/plus/shots/m3-*` |
 | M4 LAN 뷰어 | 완료 | `LanProtocol`/`LanServer`(JDK 소켓)/`LanController`, `QrCode`(하위 에이전트, OpenCV로 복호화 확인), 웹 페이지 `assets/lan/index.html`, 보안 검토(opus) 반영. 에뮬레이터: nc·맥 헤드리스 Chrome으로 확인. D-13 |
 | M5 동영상 | 완료 | `VideoRecorder`(MediaCodec Surface + MediaMuxer), 셔터 길게 누르기·설정 행, 원시 카운트 PGM 시퀀스 옵션. D-14 |
-| M6 FLIR JPEG | 대기 | |
+| M6 FLIR JPEG | 완료 | `FffWriter`(+테스트 8개), exiftool·fff_parse·독립 raw2temp로 왕복 검증, opus 검토 반영. D-15 |
 | M7 맥 뷰어 | 대기 | |
 | M8 화질 | 대기 | |
 

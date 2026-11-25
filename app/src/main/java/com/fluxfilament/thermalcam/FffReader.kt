@@ -137,6 +137,9 @@ object FffReader {
             atmosphericTemperature = le.getFloat(0x2C).toDouble(),
             model = text(info, 0xD4, 32),
         )
+        // A JPEG written by this app carries the conversion it was read with - the built-in
+        // one, unless the user had imported their own - not what a camera's own app wrote.
+        if (constants.model.startsWith("Kelvinscope+")) throw NotFlir("written by Kelvinscope+, not by a camera's own app")
         if (!plausible(constants)) throw NotFlir("values out of range")
         return constants
     }

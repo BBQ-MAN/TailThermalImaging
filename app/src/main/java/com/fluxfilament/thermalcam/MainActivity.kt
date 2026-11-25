@@ -140,6 +140,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         const val PREF_AREAS = "areaCount"
         const val PREF_CENTER = "centerSpot"
         const val PREF_VIDEO_COUNTS = "videoCounts"
+        const val PREF_RJPEG = "radiometricJpeg"
         const val CENTER_CHIP_MAX_FONT_SCALE = 1.6f
         const val REQUEST_COUNTS = 42
         const val REQUEST_CSV = 43
@@ -917,6 +918,12 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         findViewById<View>(R.id.rowOpenSnapshot).setOnClickListener { showGallery() }
         findViewById<View>(R.id.rowLan).setOnClickListener { toggleLan() }
         findViewById<View>(R.id.rowVideo).setOnClickListener { toggleRecording() }
+        findViewById<Switch>(R.id.rjpegSwitch).isChecked = prefs.getBoolean(PREF_RJPEG, false)
+        findViewById<View>(R.id.rowRjpeg).setOnClickListener {
+            val on = !prefs.getBoolean(PREF_RJPEG, false)
+            prefs.edit().putBoolean(PREF_RJPEG, on).apply()
+            findViewById<Switch>(R.id.rjpegSwitch).isChecked = on
+        }
         recordCounts = prefs.getBoolean(PREF_VIDEO_COUNTS, false)
         findViewById<View>(R.id.rowVideoCounts).setOnClickListener {
             recordCounts = !recordCounts
@@ -3445,11 +3452,23 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         } else null
         val readings = if (review != null) ReadingsCsv.build(readingRows(frame)) else null
 
+        // Taken here, with everything else the picture is made from: the thread below may
+        // run after the user has changed the emissivity.
+        val radiometric = if (prefs.getBoolean(PREF_RJPEG, false)) Triple(frame.raw.copyOf(), planck, thermal) else null
+
         thread(name = "flir-save") {
             val message = try {
                 val saved = SnapshotSaver.save(this, card, name)
                 SnapshotSaver.saveRaw(this, original, name)
                 SnapshotSaver.saveCounts(this, counts, name)
+                radiometric?.let { (raw, conversion, picture) ->
+                    // The picture as the sensor sees it, enlarged; the counts go in beside it.
+                    val big = Bitmap.createScaledBitmap(picture, picture.width * 4, picture.height * 4, true)
+                    val body = java.io.ByteArrayOutputStream()
+                    big.compress(Bitmap.CompressFormat.JPEG, 90, body)
+                    val file = FffWriter.embed(body.toByteArray(), FffWriter.build(raw, frame.width, frame.height, conversion, takenAtMillis = takenAt.time))
+                    SnapshotSaver.saveBytes(this, file, name.removeSuffix(".png") + ".jpg", "image/jpeg", "radiometric")
+                }
                 val base = name.removeSuffix(".png")
                 grid?.let { SnapshotSaver.saveBytes(this, it.toByteArray(Charsets.UTF_8), "$base.csv", "text/csv") }
                 readings?.let {

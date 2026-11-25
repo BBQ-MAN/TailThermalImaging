@@ -369,4 +369,6 @@
     <string name="video_saved">Vídeo guardado · %1$s</string>
     <string name="video_not_ready">La imagen aún no está en pantalla.</string>
     <string name="state_rec">[REC]</string>
+    <string name="row_rjpeg">Guardar también un JPEG radiométrico</string>
+    <string name="rjpeg_note">Con cada captura, un JPEG con la estructura de archivo de FLIR (Pictures/Kelvinscope/radiometric) del que exiftool, Thermimage y herramientas similares pueden leer temperaturas. No es un archivo FLIR completo: el software de FLIR puede no abrirlo.</string>
 </resources>
