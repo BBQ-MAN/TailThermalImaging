@@ -10,8 +10,8 @@
 > when switched on in Settings it opens a small HTTP server on the phone's Wi-Fi address so a
 > browser on the same network can watch the picture. It asks for `INTERNET`,
 > `ACCESS_NETWORK_STATE` and (Android 17) `ACCESS_LOCAL_NETWORK`; it uses a fresh random token
-> in the address each time, answers only the same subnet, is not encrypted, and stops when the
-> app leaves the screen. Details and the threat model: `docs/plus/decisions.md` D-13.
+> in the address each time, answers only the same subnet, is not encrypted, keeps running in the background under a foreground-service notification
+> (copy address / share / turn off), and stops by itself after a set time without a connection. Details and the threat model: `docs/plus/decisions.md` D-13.
 
 The text below is upstream's README; where it says "no network" or "one permission", read the
 note above.

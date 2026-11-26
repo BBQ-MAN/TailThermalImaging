@@ -356,7 +356,7 @@
     <string name="row_lan">Просмотр по сети</string>
     <string name="lan_off">Выключено. Показывает живое изображение в браузере другого телефона или компьютера в той же сети Wi-Fi.</string>
     <string name="lan_on">Включено. Отсканируйте код или откройте адрес на устройстве в той же сети Wi-Fi.</string>
-    <string name="lan_note">Без шифрования: любой в этой сети, узнавший адрес, сможет смотреть. Адрес меняется при каждом включении; просмотр прекращается, когда приложение уходит с экрана, через 10 минут простоя или при смене Wi-Fi.</string>
+    <string name="lan_note">Без шифрования: любой в этой сети, узнавший адрес, сможет смотреть. Адрес меняется при каждом включении. Работает и когда вы вышли из приложения (см. уведомление); останавливается, когда вы выключите, при отсутствии подключений в заданное ниже время, при отключении камеры или смене Wi-Fi.</string>
     <string name="lan_no_wifi">Сначала подключитесь к сети Wi-Fi. Раздача точки доступа с этого телефона не поддерживается.</string>
     <string name="lan_permission_denied">Для просмотра нужен доступ к локальной сети; в доступе отказано.</string>
     <string name="lan_qr_description">QR-код адреса просмотра</string>
@@ -389,4 +389,18 @@
     <string name="card_conditions">%1$s м · %2$s %% · %3$s °C</string>
     <string name="detail_contours">ИЗОТЕРМЫ</string>
     <string name="detail_photo">ФОТО + ИЗО</string>
+    <string name="lan_copy">КОПИРОВАТЬ</string>
+    <string name="lan_share">ПОДЕЛИТЬСЯ…</string>
+    <string name="lan_copied">Адрес скопирован</string>
+    <string name="lan_share_subject">Kelvinscope+: тепловизор онлайн</string>
+    <string name="lan_notif_title">Просмотр по сети запущен</string>
+    <string name="lan_notif_channel">Просмотр по сети</string>
+    <string name="lan_action_copy">Копировать</string>
+    <string name="lan_action_share">Поделиться</string>
+    <string name="lan_action_stop">Выключить</string>
+    <string name="lan_notifications_denied">Уведомления отключены: просмотр работает, но уведомления (и кнопки «Выключить») не будет. Выключайте его здесь, в приложении.</string>
+    <string name="lan_idle_title">Выключаться, если никто не подключается</string>
+    <string name="lan_idle_minutes">%1$d мин</string>
+    <string name="lan_idle_never">НИКОГДА</string>
+    <string name="lan_battery_note">Пока просмотр включён, камера остаётся включённой и телефон работает в фоне с уведомлением: это расходует батарею, телефон нагревается, а питание USB идёт на камеру. Выключайте, когда закончите. Он также останавливается при отключении камеры или смене Wi-Fi.</string>
 </resources>

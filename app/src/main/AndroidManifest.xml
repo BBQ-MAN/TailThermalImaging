@@ -24,6 +24,17 @@
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!--
+        The viewer keeps running when the app is not in front (D-24): a foreground service of
+        type connectedDevice (the USB camera) with a notification to say so and to switch it
+        off. specialUse covers a debug build's camera-less playback. POST_NOTIFICATIONS lets the
+        notification show on Android 13 and later; the viewer runs without it, unseen.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
         Backup: no cloud copy of the settings, but a direct transfer to a new phone
         carries them, so the camera's constants and calibration are not lost. The
         rules differ by Android version; see res/xml/data_extraction_rules.xml.
@@ -72,5 +83,14 @@
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/device_filter" />
         </activity>
+
+        <service
+            android:name=".LanService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Serves the live thermal picture to a browser on the same Wi-Fi, switched on by the user" />
+        </service>
     </application>
 </manifest>

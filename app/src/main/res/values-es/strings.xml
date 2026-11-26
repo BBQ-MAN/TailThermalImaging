@@ -356,7 +356,7 @@
     <string name="row_lan">Visor en red local</string>
     <string name="lan_off">Desactivado. Muestra la imagen en vivo en el navegador de otro teléfono u ordenador en la misma Wi-Fi.</string>
     <string name="lan_on">Activado. Escanee el código o abra la dirección en un dispositivo de la misma Wi-Fi.</string>
-    <string name="lan_note">Sin cifrar: cualquiera en esta red que conozca la dirección puede mirar. La dirección cambia cada vez que se activa y se detiene al salir la app de la pantalla, tras 10 minutos inactivo o al cambiar de Wi-Fi.</string>
+    <string name="lan_note">Sin cifrar: cualquiera en esta red que conozca la dirección puede mirar. La dirección cambia cada vez que se activa. Sigue funcionando al salir de la app (vea la notificación); se detiene al apagarlo, si nadie se conecta durante el tiempo elegido abajo, al desconectar la cámara o al cambiar de Wi-Fi.</string>
     <string name="lan_no_wifi">Conéctese primero a una red Wi-Fi. No se admite compartir una zona Wi-Fi desde este teléfono.</string>
     <string name="lan_permission_denied">El visor necesita acceso a la red local, que fue denegado.</string>
     <string name="lan_qr_description">Código QR de la dirección del visor</string>
@@ -389,4 +389,18 @@
     <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
     <string name="detail_contours">ISOTERMAS</string>
     <string name="detail_photo">FOTO + ISO</string>
+    <string name="lan_copy">COPIAR</string>
+    <string name="lan_share">COMPARTIR…</string>
+    <string name="lan_copied">Dirección copiada</string>
+    <string name="lan_share_subject">Kelvinscope+ vista térmica en vivo</string>
+    <string name="lan_notif_title">Visor en red local activo</string>
+    <string name="lan_notif_channel">Visor en red local</string>
+    <string name="lan_action_copy">Copiar</string>
+    <string name="lan_action_share">Compartir</string>
+    <string name="lan_action_stop">Apagar</string>
+    <string name="lan_notifications_denied">Las notificaciones están desactivadas: el visor funciona, pero no se verá su notificación (ni el botón Apagar). Apáguelo aquí, en la app.</string>
+    <string name="lan_idle_title">Apagar solo si nadie se conecta en</string>
+    <string name="lan_idle_minutes">%1$d min</string>
+    <string name="lan_idle_never">NUNCA</string>
+    <string name="lan_battery_note">Mientras funciona, la cámara sigue encendida y el teléfono trabaja en segundo plano, con una notificación: gasta batería, calienta el teléfono y la corriente USB va a la cámara. Apáguelo al terminar. También termina si se desconecta la cámara o cambia la Wi-Fi.</string>
 </resources>

@@ -141,6 +141,8 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         const val PREF_CENTER = "centerSpot"
         const val PREF_VIDEO_COUNTS = "videoCounts"
         const val PREF_RJPEG = "radiometricJpeg"
+        const val PREF_LAN_IDLE = "lanIdleMinutes"
+        const val PERMISSION_POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
         const val PREF_COND = "cond_"
         const val PREF_DETAIL = "detail"
         const val CENTER_CHIP_MAX_FONT_SCALE = 1.6f
@@ -217,7 +219,8 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     private lateinit var usbManager: UsbManager
     private lateinit var camera: FlirOneCamera
 
-    private var lan: LanController? = null
+    /** The viewer session belongs to the process ([LanHub]); the activity feeds it pictures and shows it. */
+    private val lan: LanController? get() = LanHub.controllerOrNull()
 
     /** The video being recorded, if any; frames are drawn into it on the UI thread. */
     private var recorder: VideoRecorder? = null
@@ -574,6 +577,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
                     onLog("Camera detached.")
                     camera.stop()
+                    LanHub.stop(this@MainActivity, LanEvent.USB_DETACHED)
                     refreshTopBar()
                 }
             }
@@ -928,6 +932,14 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         buildTimelapseOptions()
         findViewById<View>(R.id.rowOpenSnapshot).setOnClickListener { showGallery() }
         findViewById<View>(R.id.rowLan).setOnClickListener { toggleLan() }
+        findViewById<View>(R.id.lanCopy).setOnClickListener {
+            LanActions.copy(this, LanHub.url())
+            toast(getString(R.string.lan_copied))
+        }
+        // The share sheet puts this app in the background; the session goes on (LanHub).
+        findViewById<View>(R.id.lanShare).setOnClickListener { LanHub.url()?.let { startActivity(LanActions.shareIntent(this, it)) } }
+        buildLanIdleOptions()
+        LanHub.onChanged = { runOnUiThread { if (!isDestroyed) refreshLan() } }
         findViewById<View>(R.id.rowConditions).setOnClickListener { editConditions() }
         findViewById<View>(R.id.rowVideo).setOnClickListener { toggleRecording() }
         findViewById<Switch>(R.id.rjpegSwitch).isChecked = prefs.getBoolean(PREF_RJPEG, false)
@@ -1636,14 +1648,18 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     // --- LAN viewer ------------------------------------------------------------------
 
     private fun toggleLan() {
-        if (lan?.running == true) {
-            stopLan()
+        if (LanHub.running) {
+            stopLan(LanEvent.STOP_BY_USER)
             return
         }
-        // Android 17 asks apps that target it before they accept a connection from the
-        // local network; older versions have no such permission to ask for.
-        if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(PERMISSION_LOCAL_NETWORK) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(PERMISSION_LOCAL_NETWORK), REQUEST_LAN)
+        // Android 17 asks apps that target it before they accept a connection from the local
+        // network, and Android 13 before a notification may show; older versions have neither.
+        val missing = buildList {
+            if (Build.VERSION.SDK_INT >= 37) add(PERMISSION_LOCAL_NETWORK)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(PERMISSION_POST_NOTIFICATIONS)
+        }.filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) {
+            requestPermissions(missing.toTypedArray(), REQUEST_LAN)
             return
         }
         startLan()
@@ -1654,29 +1670,55 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != REQUEST_LAN) return
-        if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startLan()
-        else toast(getString(R.string.lan_permission_denied))
+        fun granted(p: String) = permissions.indexOf(p).let { it < 0 || grantResults[it] == android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (!granted(PERMISSION_LOCAL_NETWORK)) {
+            toast(getString(R.string.lan_permission_denied))
+            return
+        }
+        // Without the notification permission it still runs, only unseen in the shade.
+        if (!granted(PERMISSION_POST_NOTIFICATIONS)) toast(getString(R.string.lan_notifications_denied))
+        startLan()
     }
 
+    private fun lanIdleMinutes() = LanLifecycle.idleMinutes(prefs.getInt(PREF_LAN_IDLE, LanLifecycle.DEFAULT_IDLE_MINUTES))
+
     private fun startLan() {
-        val controller = lan ?: LanController(
-            this,
-            assets.open("lan/index.html").use { it.readBytes() },
-            { onLog(it) },
-            { runOnUiThread { refreshLan() } },
-        ).also { lan = it }
-        if (!controller.start()) toast(getString(R.string.lan_no_wifi))
+        if (!LanHub.start(this, lanIdleMinutes())) toast(getString(R.string.lan_no_wifi))
         refreshLan()
     }
 
-    private fun stopLan() {
-        lan?.stop()
+    private fun stopLan(event: LanEvent) {
+        LanHub.stop(this, event)
         if (!isDestroyed) refreshLan()
+    }
+
+    private fun buildLanIdleOptions() {
+        val row = findViewById<LinearLayout>(R.id.lanIdleOptions)
+        row.removeAllViews()
+        val current = lanIdleMinutes()
+        LanLifecycle.IDLE_CHOICES.forEachIndexed { index, minutes ->
+            val selected = minutes == current
+            val option = TextView(this, null, 0, R.style.Ff_Mono).apply {
+                text = if (minutes == 0) getString(R.string.lan_idle_never) else getString(R.string.lan_idle_minutes, minutes)
+                textSize = 12f
+                gravity = Gravity.CENTER
+                minHeight = dp(48)
+                setBackgroundResource(if (selected) R.drawable.bg_opt_on else R.drawable.bg_opt)
+                if (selected) setTextColor(getColor(R.color.ff_accent))
+                isClickable = true
+                setOnClickListener {
+                    prefs.edit().putInt(PREF_LAN_IDLE, minutes).apply()
+                    buildLanIdleOptions()
+                    // Applies to the next session; the running one keeps what it started with.
+                }
+            }
+            row.addView(option, LinearLayout.LayoutParams(0, WRAP, 1f).apply { if (index > 0) marginStart = dp(8) })
+        }
     }
 
     /** The row's state, and the address with its QR code while the viewer runs. */
     private fun refreshLan() {
-        val url = lan?.server?.url()
+        val url = LanHub.url()
         findViewById<Switch>(R.id.lanSwitch).isChecked = url != null
         findViewById<TextView>(R.id.lanSummary).setText(if (url != null) R.string.lan_on else R.string.lan_off)
         findViewById<View>(R.id.lanDetails).visibility = if (url != null) View.VISIBLE else View.GONE
@@ -2716,16 +2758,14 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     }
 
     /**
-     * The LAN viewer is for the foreground only: leaving the screen ends it, and the next
-     * switch-on makes a new address. A rotation or a window resize is not leaving (the
-     * activity declares them as configuration changes and is not recreated for them).
+     * Leaving the screen ends a recording (the view that is recorded is not being drawn) but
+     * not the LAN viewer: that belongs to its foreground service and ends only by the user,
+     * the idle timer, the Wi-Fi or the camera going (D-24). A rotation or a window resize is
+     * not leaving (the activity declares them as configuration changes).
      */
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) {
-            stopLan()
-            stopRecording()
-        }
+        if (!isChangingConfigurations) stopRecording()
     }
 
     private fun turnInterface(turn: Int) {
@@ -2748,7 +2788,9 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         if (timelapse != null) pickTimelapse(0L)
         tone?.release()
         tone = null
-        stopLan()
+        // No activity, no camera frames: nothing left to serve.
+        LanHub.onChanged = null
+        LanHub.stop(this, LanEvent.APP_CLOSED)
         stopRecording()
         super.onDestroy()
         camera.stop()

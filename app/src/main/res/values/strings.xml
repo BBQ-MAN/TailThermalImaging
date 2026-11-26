@@ -356,7 +356,7 @@
     <string name="row_lan">LAN viewer</string>
     <string name="lan_off">Off. Shows the live picture in a browser on another phone or computer on the same Wi-Fi.</string>
     <string name="lan_on">On. Scan the code or open the address on a device on the same Wi-Fi.</string>
-    <string name="lan_note">Not encrypted: anyone on this network who gets the address can watch. The address changes every time it is switched on, and it stops when the app leaves the screen, after 10 idle minutes, or when the Wi-Fi changes.</string>
+    <string name="lan_note">Not encrypted: anyone on this network who gets the address can watch. The address changes every time it is switched on. It keeps running when you leave the app (see the notification); it stops when you turn it off, when nobody connects for the time set below, when the camera is unplugged or the Wi-Fi changes.</string>
     <string name="lan_no_wifi">Connect to a Wi-Fi network first. Sharing a hotspot from this phone is not supported.</string>
     <string name="lan_permission_denied">The viewer needs access to the local network, which was refused.</string>
     <string name="lan_qr_description">QR code of the viewer\'s address</string>
@@ -389,4 +389,18 @@
     <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
     <string name="detail_contours">ISOTHERMS</string>
     <string name="detail_photo">PHOTO + ISO</string>
+    <string name="lan_copy">COPY ADDRESS</string>
+    <string name="lan_share">SHARE…</string>
+    <string name="lan_copied">Address copied</string>
+    <string name="lan_share_subject">Kelvinscope+ live thermal view</string>
+    <string name="lan_notif_title">LAN viewer running</string>
+    <string name="lan_notif_channel">LAN viewer</string>
+    <string name="lan_action_copy">Copy address</string>
+    <string name="lan_action_share">Share</string>
+    <string name="lan_action_stop">Turn off</string>
+    <string name="lan_notifications_denied">Notifications are off: the viewer runs, but its notification (and the Turn off button) will not show. Switch it off here in the app.</string>
+    <string name="lan_idle_title">Turn off by itself when nobody connects for</string>
+    <string name="lan_idle_minutes">%1$d min</string>
+    <string name="lan_idle_never">NEVER</string>
+    <string name="lan_battery_note">While it runs the camera stays on and the phone keeps working in the background, with a notification: it uses battery and warms the phone, and USB power goes to the camera. Turn it off when done. It also ends when the camera is unplugged or the Wi-Fi changes.</string>
 </resources>

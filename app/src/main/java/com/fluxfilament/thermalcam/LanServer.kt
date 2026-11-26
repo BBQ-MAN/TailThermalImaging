@@ -50,6 +50,8 @@ class LanServer(
     private val log: (String) -> Unit = {},
     /** Called, off the main thread, when nobody has asked for anything for [IDLE_STOP_MS]. */
     private val onIdle: () -> Unit = {},
+    /** How long with no connection and no request before [onIdle]; 0 never. */
+    private val idleStopMs: Long = IDLE_STOP_MS,
 ) {
 
     private class Latest(val seq: Long, val stream: ByteArray, val readings: String, val snapshot: () -> ByteArray)
@@ -171,7 +173,7 @@ class LanServer(
                     c.writeStarted == 0L
                 if (stuckWriting || stuckReading) runCatching { c.socket.close() }
             }
-            if (conns.isEmpty() && System.currentTimeMillis() - lastActivity > IDLE_STOP_MS && running) {
+            if (running && LanLifecycle.idleExpired(System.currentTimeMillis(), lastActivity, conns.size, idleStopMs)) {
                 log("LAN viewer idle; stopping")
                 onIdle()
                 return

@@ -354,7 +354,7 @@
     <string name="row_lan">LAN-Betrachter</string>
     <string name="lan_off">Aus. Zeigt das Livebild im Browser eines anderen Telefons oder Computers im selben WLAN.</string>
     <string name="lan_on">An. Code scannen oder die Adresse auf einem Gerät im selben WLAN öffnen.</string>
-    <string name="lan_note">Nicht verschlüsselt: Jeder in diesem Netz, der die Adresse kennt, kann zusehen. Die Adresse ändert sich bei jedem Einschalten; es endet, wenn die App den Bildschirm verlässt, nach 10 Minuten Leerlauf oder bei einem WLAN-Wechsel.</string>
+    <string name="lan_note">Nicht verschlüsselt: Jeder in diesem Netz, der die Adresse kennt, kann zusehen. Die Adresse ändert sich bei jedem Einschalten. Er läuft weiter, wenn Sie die App verlassen (siehe Benachrichtigung); er endet beim Ausschalten, wenn die unten gewählte Zeit lang niemand verbindet, beim Abstecken der Kamera oder bei einem WLAN-Wechsel.</string>
     <string name="lan_no_wifi">Zuerst mit einem WLAN verbinden. Ein Hotspot dieses Telefons wird nicht unterstützt.</string>
     <string name="lan_permission_denied">Der Betrachter braucht Zugriff auf das lokale Netzwerk; er wurde verweigert.</string>
     <string name="lan_qr_description">QR-Code der Betrachter-Adresse</string>
@@ -387,4 +387,18 @@
     <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
     <string name="detail_contours">ISOTHERMEN</string>
     <string name="detail_photo">FOTO + ISO</string>
+    <string name="lan_copy">ADRESSE KOPIEREN</string>
+    <string name="lan_share">TEILEN …</string>
+    <string name="lan_copied">Adresse kopiert</string>
+    <string name="lan_share_subject">Kelvinscope+ Wärmebild live</string>
+    <string name="lan_notif_title">LAN-Betrachter läuft</string>
+    <string name="lan_notif_channel">LAN-Betrachter</string>
+    <string name="lan_action_copy">Kopieren</string>
+    <string name="lan_action_share">Teilen</string>
+    <string name="lan_action_stop">Ausschalten</string>
+    <string name="lan_notifications_denied">Benachrichtigungen sind aus: Der Betrachter läuft, aber seine Benachrichtigung (und die Ausschalten-Taste) fehlt. Hier in der App ausschalten.</string>
+    <string name="lan_idle_title">Von selbst ausschalten, wenn niemand verbindet für</string>
+    <string name="lan_idle_minutes">%1$d Min.</string>
+    <string name="lan_idle_never">NIE</string>
+    <string name="lan_battery_note">Solange er läuft, bleibt die Kamera an und das Telefon arbeitet im Hintergrund, mit Benachrichtigung: Das kostet Akku, erwärmt das Telefon, und der USB-Strom geht an die Kamera. Danach ausschalten. Er endet auch, wenn die Kamera abgesteckt oder das WLAN gewechselt wird.</string>
 </resources>

@@ -43,7 +43,7 @@ class LanController(
     private val page: ByteArray,
     private val log: (String) -> Unit,
     /** Called on a background thread whenever the server stops by itself. */
-    private val onStopped: () -> Unit,
+    private val onStopped: (LanEvent) -> Unit,
 ) {
 
     class Wifi(val address: Inet4Address, val prefixLength: Int, val network: Network)
@@ -74,12 +74,13 @@ class LanController(
     }
 
     /** Starts the server; false when there is no Wi-Fi to start it on. */
-    fun start(): Boolean {
+    fun start(idleStopMs: Long = LanServer.IDLE_STOP_MS): Boolean {
         if (server != null) return true
         val wifi = wifi() ?: return false
         val s = LanServer(
             wifi.address, wifi.prefixLength, LanProtocol.newToken(), page, log,
-            onIdle = { stop(); onStopped() },
+            onIdle = { stop(); onStopped(LanEvent.IDLE_TIMEOUT) },
+            idleStopMs = idleStopMs,
         )
         s.start()
         server = s
@@ -105,7 +106,7 @@ class LanController(
     private fun end(s: LanServer) {
         if (server !== s) return
         stop()
-        onStopped()
+        onStopped(LanEvent.NETWORK_LOST)
     }
 
     fun stop() {

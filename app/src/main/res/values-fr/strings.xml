@@ -356,7 +356,7 @@
     <string name="row_lan">Visionneuse réseau local</string>
     <string name="lan_off">Désactivé. Affiche l\'image en direct dans le navigateur d\'un autre téléphone ou ordinateur sur le même Wi-Fi.</string>
     <string name="lan_on">Activé. Scannez le code ou ouvrez l\'adresse sur un appareil du même Wi-Fi.</string>
-    <string name="lan_note">Non chiffré : toute personne sur ce réseau qui connaît l\'adresse peut regarder. L\'adresse change à chaque activation ; il s\'arrête quand l\'app quitte l\'écran, après 10 minutes d\'inactivité ou si le Wi-Fi change.</string>
+    <string name="lan_note">Non chiffré : toute personne sur ce réseau qui connaît l\'adresse peut regarder. L\'adresse change à chaque activation. Elle continue quand vous quittez l\'app (voir la notification) ; elle s\'arrête quand vous l\'éteignez, si personne ne se connecte pendant la durée choisie ci-dessous, si la caméra est débranchée ou si le Wi-Fi change.</string>
     <string name="lan_no_wifi">Connectez-vous d\'abord à un réseau Wi-Fi. Le partage de connexion depuis ce téléphone n\'est pas pris en charge.</string>
     <string name="lan_permission_denied">La visionneuse a besoin d\'accéder au réseau local, ce qui a été refusé.</string>
     <string name="lan_qr_description">Code QR de l\'adresse de la visionneuse</string>
@@ -389,4 +389,18 @@
     <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
     <string name="detail_contours">ISOTHERMES</string>
     <string name="detail_photo">PHOTO + ISO</string>
+    <string name="lan_copy">COPIER</string>
+    <string name="lan_share">PARTAGER…</string>
+    <string name="lan_copied">Adresse copiée</string>
+    <string name="lan_share_subject">Kelvinscope+ vue thermique en direct</string>
+    <string name="lan_notif_title">Visionneuse réseau active</string>
+    <string name="lan_notif_channel">Visionneuse réseau</string>
+    <string name="lan_action_copy">Copier</string>
+    <string name="lan_action_share">Partager</string>
+    <string name="lan_action_stop">Éteindre</string>
+    <string name="lan_notifications_denied">Les notifications sont désactivées : la visionneuse fonctionne, mais sa notification (et le bouton Éteindre) n\'apparaîtra pas. Éteignez-la ici, dans l\'app.</string>
+    <string name="lan_idle_title">S\'éteindre seule si personne ne se connecte pendant</string>
+    <string name="lan_idle_minutes">%1$d min</string>
+    <string name="lan_idle_never">JAMAIS</string>
+    <string name="lan_battery_note">Tant qu\'elle fonctionne, la caméra reste allumée et le téléphone travaille en arrière-plan, avec une notification : cela use la batterie, chauffe le téléphone, et le courant USB va à la caméra. Éteignez-la une fois fini. Elle s\'arrête aussi si la caméra est débranchée ou le Wi-Fi change.</string>
 </resources>
