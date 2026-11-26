@@ -204,4 +204,26 @@ class FffWriterTest {
         assertEquals(blob.size, be.getInt(0x34))
         assertEquals(512, be.getInt(64 + 12)) // first record starts at 512
     }
+
+    @Test
+    fun theCamerasPhotoRidesAlongAsAnEmbeddedImageWhenThereIsOne() {
+        // A JPEG header with a start-of-frame segment saying 640 x 480.
+        val photo = byteArrayOf(
+            0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xC0.toByte(), 0, 17, 8, 0x01, 0xE0.toByte(), 0x02, 0x80.toByte(),
+            3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1, 0xFF.toByte(), 0xD9.toByte(),
+        )
+        assertEquals(640 to 480, FffWriter.jpegSize(photo))
+        val file = FffWriter.embed(jpeg, FffWriter.build(counts(80, 60), 80, 60, planck, visible = photo))
+        val fff = collect(file).first
+        val rec = recordOf(fff, 0x0E)
+        val le = ByteBuffer.wrap(rec).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(3, le.getShort(0).toInt())
+        assertEquals(640, le.getShort(2).toInt())
+        assertEquals(480, le.getShort(4).toInt())
+        assertArrayEquals(photo, rec.copyOfRange(32, rec.size))
+        assertEquals(512, ByteBuffer.wrap(fff).order(ByteOrder.BIG_ENDIAN).getInt(64 + 12))
+        // The other two records are still where the index says, and the constants still read.
+        assertTrue(FffReader.read(FffWriter.embed(jpeg, FffWriter.build(counts(80, 60), 80, 60, planck, model = "Some camera", visible = photo))).sameAs(CameraConstants.of(planck)))
+        assertEquals(null, FffWriter.jpegSize(byteArrayOf(1, 2, 3)))
+    }
 }

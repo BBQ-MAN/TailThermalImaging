@@ -25,6 +25,6 @@
 | 단계 | 상태 | 커밋/메모 |
 |---|---|---|
 | R3 측정 조건(거리·습도·대기·보호창) | 완료 | `AirCoefficients`(FLIR 대기 투과 모델)·`Conditions`, 설정 > 측정 조건, 카드·CSV·JPEG·재분석 반영, 독립 `raw2temp_ref.py`와 대조 테스트. D-20 |
-| R1 라디오메트릭 JPEG 구조 대조 | 대기 | |
+| R1 라디오메트릭 JPEG 구조 대조 | 완료 | `docs/plus/rjpeg-compat.md`: flirimageextractor·flyr·exiftool로 4800픽셀 0.002 °C 이내 일치, 공식 JPEG 15.35 °C. EmbeddedImage·청크 크기 보강(D-21). FLIR 공식 소프트웨어 확인은 사용자 |
 | R2 MSX 특허 조사·회피 | 진행 중 | opus 조사(`docs/plus/msx-patent-review.md`) |
 | R4 모바일 확인 항목·스크린샷·monkey | 대기 | |

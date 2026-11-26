@@ -42,10 +42,12 @@ import java.util.zip.Deflater
  *   the tools above undo it. Counts go in at the coefficients' own scale, the USB
  *   value times four (see [Planck]).
  *
- * Only two records are written, RawData (0x01) and CameraInfo (0x20): the visible
- * photo, palette, GPS and alignment records of the official files are not needed to
- * read a temperature, and FLIR's own software may well want them. This is "readable
- * by the open tools", not "a FLIR file".
+ * RawData (0x01) and CameraInfo (0x20) are always written, and EmbeddedImage (0x0E, the
+ * camera's own visible photo) when there is one. The palette, GPS, alignment (PiP) and the
+ * other records of the official files are left out - what they hold is not known well
+ * enough to write, and none is needed to read a temperature - so FLIR's own software may
+ * still not take the file. This is "readable by the open tools", not "a FLIR file";
+ * docs/plus/rjpeg-compat.md has the record-by-record comparison.
  */
 object FffWriter {
 
@@ -56,6 +58,7 @@ object FffWriter {
     private const val INDEX_SLOTS = 14
     private const val FIRST_RECORD = 512
     private const val RAW_DATA = 0x01
+    private const val EMBEDDED_IMAGE = 0x0E
     private const val CAMERA_INFO = 0x20
     private const val CAMERA_INFO_BYTES = 2476
     private const val RAW_HEADER_BYTES = 32
@@ -64,7 +67,7 @@ object FffWriter {
     const val MODEL = "Kelvinscope+ (FLIR ONE)"
 
     /** Payload bytes in one APP1 segment: the length field counts itself and the 8 tag bytes. */
-    private const val CHUNK_PAYLOAD = 65535 - 2 - 8
+    private const val CHUNK_PAYLOAD = 65524 // the official files cut at a length field of 65534
 
     /**
      * The FFF blob for [raw] counts (USB scale, [width] x [height]) read with [planck].
@@ -78,13 +81,18 @@ object FffWriter {
         model: String = MODEL,
         software: String = "Kelvinscope+",
         takenAtMillis: Long = System.currentTimeMillis(),
+        /** The camera's visible-light JPEG for the same moment, if the frame had one. */
+        visible: ByteArray? = null,
     ): ByteArray {
         require(raw.size == width * height) { "${raw.size} counts for $width x $height" }
         val rawRecord = rawData(raw, width, height)
         val infoRecord = cameraInfo(raw, width, height, planck, model, software, takenAtMillis)
-        val rawAt = FIRST_RECORD
-        val infoAt = rawAt + rawRecord.size
-        val total = infoAt + infoRecord.size
+        val photoRecord = visible?.let(::embeddedImage)
+        // The official files' order: the photo first, then CameraInfo, then the raw image.
+        val photoAt = FIRST_RECORD
+        val infoAt = photoAt + (photoRecord?.size ?: 0)
+        val rawAt = infoAt + infoRecord.size
+        val total = rawAt + rawRecord.size
 
         val out = ByteBuffer.allocate(total).order(ByteOrder.BIG_ENDIAN)
         out.put(byteArrayOf('F'.code.toByte(), 'F'.code.toByte(), 'F'.code.toByte(), 0))
@@ -104,11 +112,14 @@ object FffWriter {
             out.putInt(version).putInt(slot + 1).putInt(at).putInt(length)
             out.putInt(0).putInt(0).putInt(0)
         }
-        entry(0, RAW_DATA, 3, 101, rawAt, rawRecord.size)
-        entry(1, CAMERA_INFO, 1, 116, infoAt, infoRecord.size)
-        out.position(rawAt)
-        out.put(rawRecord)
+        var slot = 0
+        if (photoRecord != null) entry(slot++, EMBEDDED_IMAGE, 5, 100, photoAt, photoRecord.size)
+        entry(slot++, CAMERA_INFO, 1, 116, infoAt, infoRecord.size)
+        entry(slot, RAW_DATA, 3, 101, rawAt, rawRecord.size)
+        out.position(photoAt)
+        photoRecord?.let { out.put(it) }
         out.put(infoRecord)
+        out.put(rawRecord)
         return out.array()
     }
 
@@ -139,6 +150,37 @@ object FffWriter {
         }
         out.write(jpeg, at, jpeg.size - at)
         return out.toByteArray()
+    }
+
+    /** EmbeddedImage: a 32-byte header (type 3 = JPEG, size) and the JPEG; null if its size cannot be read. */
+    private fun embeddedImage(jpeg: ByteArray): ByteArray? {
+        val (w, h) = jpegSize(jpeg) ?: return null
+        val b = ByteBuffer.allocate(RAW_HEADER_BYTES + jpeg.size).order(ByteOrder.LITTLE_ENDIAN)
+        b.putShort(0, 3)
+        b.putShort(2, w.toShort())
+        b.putShort(4, h.toShort())
+        b.putShort(0x0C, (w - 1).toShort())
+        b.putShort(0x10, (h - 1).toShort())
+        b.position(RAW_HEADER_BYTES)
+        b.put(jpeg)
+        return b.array()
+    }
+
+    /** Width and height from a JPEG's start-of-frame segment, or null. */
+    fun jpegSize(jpeg: ByteArray): Pair<Int, Int>? {
+        var i = 2
+        while (i + 9 < jpeg.size && jpeg[i] == 0xFF.toByte()) {
+            val marker = jpeg[i + 1].toInt() and 0xFF
+            val length = ((jpeg[i + 2].toInt() and 0xFF) shl 8) or (jpeg[i + 3].toInt() and 0xFF)
+            if (marker in 0xC0..0xC2) {
+                val h = ((jpeg[i + 5].toInt() and 0xFF) shl 8) or (jpeg[i + 6].toInt() and 0xFF)
+                val w = ((jpeg[i + 7].toInt() and 0xFF) shl 8) or (jpeg[i + 8].toInt() and 0xFF)
+                return if (w in 1..0xFFFF && h in 1..0xFFFF) w to h else null
+            }
+            if (marker == 0xDA || length < 2) return null
+            i += 2 + length
+        }
+        return null
     }
 
     /** RawData: a 32-byte header, then the PNG of the counts. */

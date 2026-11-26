@@ -3582,6 +3582,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         // Taken here, with everything else the picture is made from: the thread below may
         // run after the user has changed the emissivity.
         val radiometric = if (prefs.getBoolean(PREF_RJPEG, false)) Triple(frame.raw.copyOf(), planck, thermal) else null
+        val visiblePhoto = frame.jpeg
 
         thread(name = "flir-save") {
             val message = try {
@@ -3593,7 +3594,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
                     val big = Bitmap.createScaledBitmap(picture, picture.width * 4, picture.height * 4, true)
                     val body = java.io.ByteArrayOutputStream()
                     big.compress(Bitmap.CompressFormat.JPEG, 90, body)
-                    val file = FffWriter.embed(body.toByteArray(), FffWriter.build(raw, frame.width, frame.height, conversion, takenAtMillis = takenAt.time))
+                    val file = FffWriter.embed(body.toByteArray(), FffWriter.build(raw, frame.width, frame.height, conversion, takenAtMillis = takenAt.time, visible = visiblePhoto))
                     SnapshotSaver.saveBytes(this, file, name.removeSuffix(".png") + ".jpg", "image/jpeg", "radiometric")
                 }
                 val base = name.removeSuffix(".png")
