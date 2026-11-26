@@ -380,7 +380,7 @@
     <string name="conditions_summary">%1$s m · %2$s %% humidity · air %3$s °C · window %4$s °C</string>
     <string name="conditions_default">standard</string>
     <string name="cond_distance">Distance to the target, m (%1$s to %2$s)</string>
-    <string name="cond_humidity">Relative humidity, % (%1$s to %2$s)</string>
+    <string name="cond_humidity">Relative humidity, %% (%1$s to %2$s)</string>
     <string name="cond_air">Air temperature, °C (%1$s to %2$s)</string>
     <string name="cond_window">Protective window, °C (%1$s to %2$s)</string>
     <string name="cond_note" formatted="false">The reflected temperature and the emissivity are set on the emissivity screen. At 1 m, 50 % and 20 °C the air takes 0.4 % of the signal; far away or in humid air it takes more, and the target reads colder than it is.</string>

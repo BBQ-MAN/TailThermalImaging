@@ -1073,7 +1073,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     private fun editSpot(index: Int) {
         val spot = spotMeter.positions().getOrNull(index) ?: return
         val name = nameField(spot.name)
-        android.app.AlertDialog.Builder(this)
+        dialogBuilder()
             .setTitle(getString(R.string.edit_spot_title, index + 1))
             .setView(dialogColumn(name))
             .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -1099,7 +1099,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
             area.emissivity?.let { setText(dec(it, 2)) }
         }
-        android.app.AlertDialog.Builder(this)
+        dialogBuilder()
             .setTitle(getString(R.string.edit_area_title, index + 1))
             .setView(dialogColumn(name, shapes, emissivity))
             .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -1111,6 +1111,18 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    /**
+     * A dialog in the app's own light or dark: the default one follows the system and, in the
+     * light theme on a dark system, put grey text on a dark card that could hardly be read.
+     */
+    private fun dialogBuilder(): android.app.AlertDialog.Builder {
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        return android.app.AlertDialog.Builder(
+            this,
+            if (night) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert,
+        )
     }
 
     private fun nameField(current: String) = EditText(this).apply {
@@ -1714,7 +1726,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     private fun showGallery() {
         val entries = SnapshotGallery.list(this)
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val dialog = android.app.AlertDialog.Builder(this)
+        val dialog = dialogBuilder()
             .setTitle(R.string.gallery_title)
             .setView(ScrollView(this).apply { addView(list) })
             .setNeutralButton(R.string.gallery_other_file) { _, _ -> pickCounts() }
@@ -2049,23 +2061,28 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     private fun editConditions() {
         val now = Conditions.of(planck)
-        fun field(label: Int, value: Double, range: Pair<Double, Double>): EditText {
-            return EditText(this).apply {
-                hint = getString(label, dec(range.first), dec(range.second))
+        // A label above each field: a hint is gone as soon as the field has a value.
+        fun field(label: Int, value: Double, range: Pair<Double, Double>): Pair<TextView, EditText> {
+            val title = TextView(this, null, 0, R.style.Ff_RowSub).apply {
+                text = getString(label, dec(range.first), dec(range.second))
+                setPadding(0, dp(10), 0, 0)
+            }
+            val input = EditText(this).apply {
                 setText(dec(value, 1).replace(',', '.'))
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or
                     android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
                 setSingleLine()
             }
+            return title to input
         }
-        val distance = field(R.string.cond_distance, now.distanceM, Conditions.DISTANCE)
-        val humidity = field(R.string.cond_humidity, now.humidityPercent, Conditions.HUMIDITY)
-        val air = field(R.string.cond_air, now.airC, Conditions.AIR)
-        val window = field(R.string.cond_window, now.windowC, Conditions.WINDOW)
+        val (distanceLabel, distance) = field(R.string.cond_distance, now.distanceM, Conditions.DISTANCE)
+        val (humidityLabel, humidity) = field(R.string.cond_humidity, now.humidityPercent, Conditions.HUMIDITY)
+        val (airLabel, air) = field(R.string.cond_air, now.airC, Conditions.AIR)
+        val (windowLabel, window) = field(R.string.cond_window, now.windowC, Conditions.WINDOW)
         val note = TextView(this, null, 0, R.style.Ff_RowSub).apply { setText(R.string.cond_note) }
-        val dialog = android.app.AlertDialog.Builder(this)
+        val dialog = dialogBuilder()
             .setTitle(R.string.row_conditions)
-            .setView(ScrollView(this).apply { addView(dialogColumn(distance, humidity, air, window, note)) })
+            .setView(ScrollView(this).apply { addView(dialogColumn(distanceLabel, distance, humidityLabel, humidity, airLabel, air, windowLabel, window, note)) })
             .setPositiveButton(android.R.string.ok, null)
             .setNeutralButton(R.string.cond_reset) { _, _ -> setConditions(Conditions()) }
             .setNegativeButton(android.R.string.cancel, null)
@@ -2420,7 +2437,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         }
     }
 
-    /** The outline mode borrows the photo's edges and is for debug builds only (D-20). */
+    /** The outline mode borrows the photo's edges and is for debug builds only (D-22). */
     private val outlinesAllowed: Boolean
         get() = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
 

@@ -380,7 +380,7 @@
     <string name="conditions_summary">%1$s m · humedad %2$s %% · aire %3$s °C · ventana %4$s °C</string>
     <string name="conditions_default">estándar</string>
     <string name="cond_distance">Distancia al objeto, m (%1$s a %2$s)</string>
-    <string name="cond_humidity">Humedad relativa, % (%1$s a %2$s)</string>
+    <string name="cond_humidity">Humedad relativa, %% (%1$s a %2$s)</string>
     <string name="cond_air">Temperatura del aire, °C (%1$s a %2$s)</string>
     <string name="cond_window">Ventana protectora, °C (%1$s a %2$s)</string>
     <string name="cond_note" formatted="false">La temperatura reflejada y la emisividad se ajustan en la pantalla de emisividad. A 1 m, 50 % y 20 °C el aire se lleva el 0,4 % de la señal; más lejos o con aire húmedo, más, y el objeto parece más frío de lo que es.</string>

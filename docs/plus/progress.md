@@ -1,4 +1,4 @@
-## 상태: 완료 (M7은 사용자 조치 필요)
+## 상태: 1차 완료 (M7은 사용자 조치 필요), 2차 완료
 
 재개할 때는 이 표부터 읽는다. 브랜치 `dev/plus`, 저장소 루트에서 `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
@@ -27,4 +27,4 @@
 | R3 측정 조건(거리·습도·대기·보호창) | 완료 | `AirCoefficients`(FLIR 대기 투과 모델)·`Conditions`, 설정 > 측정 조건, 카드·CSV·JPEG·재분석 반영, 독립 `raw2temp_ref.py`와 대조 테스트. D-20 |
 | R1 라디오메트릭 JPEG 구조 대조 | 완료 | `docs/plus/rjpeg-compat.md`: flirimageextractor·flyr·exiftool로 4800픽셀 0.002 °C 이내 일치, 공식 JPEG 15.35 °C. EmbeddedImage·청크 크기 보강(D-21). FLIR 공식 소프트웨어 확인은 사용자 |
 | R2 MSX 특허 조사·회피 | 완료 | opus 조사(`msx-patent-review.md`, 특허 16건·청구항 대조·대안 5개). 채택: 등온선 + 사진 위 등온선(가시광에서 추출 없음), 기존 윤곽선은 릴리스에서 숨김. `Contours` 테스트 6개. D-22 |
-| R4 모바일 확인 항목·스크린샷·monkey | 대기 | |
+| R4 모바일 | 완료(에뮬레이터까지) | 사용자 "기본 동작 정상"을 체크리스트에 기록, 2차 확인 항목 추가. R2·R3 한국어 스크린샷(라이트/다크), monkey 300회 크래시 0·ANR 0. 이 과정에서 측정 조건 대화상자 크래시(`%` 서식 오류)를 발견·수정하고 리소스 서식 검사 테스트 추가 |

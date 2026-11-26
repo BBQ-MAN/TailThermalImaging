@@ -380,7 +380,7 @@
     <string name="conditions_summary">%1$s m · humidité %2$s %% · air %3$s °C · fenêtre %4$s °C</string>
     <string name="conditions_default">standard</string>
     <string name="cond_distance">Distance à la cible, m (%1$s à %2$s)</string>
-    <string name="cond_humidity">Humidité relative, % (%1$s à %2$s)</string>
+    <string name="cond_humidity">Humidité relative, %% (%1$s à %2$s)</string>
     <string name="cond_air">Température de l\'air, °C (%1$s à %2$s)</string>
     <string name="cond_window">Fenêtre de protection, °C (%1$s à %2$s)</string>
     <string name="cond_note" formatted="false">La température réfléchie et l\'émissivité se règlent sur l\'écran de l\'émissivité. À 1 m, 50 % et 20 °C l\'air prend 0,4 % du signal ; plus loin ou dans l\'air humide, davantage, et la cible paraît plus froide qu\'elle n\'est.</string>

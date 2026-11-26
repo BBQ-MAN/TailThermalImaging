@@ -138,11 +138,51 @@ M0~M6, M8은 끝났고, M7(맥 뷰어)은 코드와 오프라인 테스트까지
 </table>
 <p>차이는 <b>0.05 °C</b>로 기준(0.3 °C) 이내입니다. 필요했던 것: 이 기기의 상수, PNG 바이트 스왑, 카운트 4배 척도(앱 식이 이미 처리). 한 장면(15 °C대)만의 비교이므로 얼음물·끓는 물은 폰에서 확인해야 합니다. 자세한 계산과 한계는 <a href="../plus/calibration-check.md">calibration-check.md</a>, 재현 테스트는 <code>OfficialAppCenterTest</code>입니다. Real2IR(1.38973)과 가시광 FOV 기본값(0.77)은 한 장으로는 바꿀 근거가 부족해 유지했습니다(D-19).</p>
 
+<h2>9. 2차 작업 (사용자 추가 지시)</h2>
+<p class="sub">원문: “라디오메트릭 JPEG 지원 확인 / MSX 비슷한 윤곽선 합성, 특허를 피해서 할수 있는방법 모색 / 모바일에서 정상 작동 확인 / 옵션에 거리·습도·대기 보정 입력칸 만들기 / 맥은 잠시후 확인”</p>
+
+<h3>R1. 라디오메트릭 JPEG 호환성 — 확인됨 (공식 소프트웨어는 사용자 확인)</h3>
+<table>
+<tr><th>도구</th><th>공식 JPEG</th><th>이 앱의 JPEG</th></tr>
+<tr><td>exiftool 13.55</td><td>모든 FLIR 태그</td><td>모든 FLIR 태그 + EmbeddedImage + 촬영 시각</td></tr>
+<tr><td>flirimageextractor 1.4.0</td><td>중심 <b>15.35 °C</b> (13.69~18.36)</td><td>7.22~79.28 °C</td></tr>
+<tr><td>flyr 5.1.0</td><td>중심 <b>15.35 °C</b> (위와 동일)</td><td>7.22~79.28 °C</td></tr>
+<tr><td>flirpy 0.3.0</td><td colspan="2">공식 파일도 읽지 못함(FLIR ONE 형식 미지원) → 기준으로 쓰지 않음</td></tr>
+</table>
+<p>앱 계산과 비교: 같은 촬영 4800픽셀에서 <b>flyr 최대 0.0008 °C, flirimageextractor 최대 0.0021 °C</b> 차이. 공식 JPEG와의 레코드 단위 차이는 <a href="../plus/rjpeg-compat.md">rjpeg-compat.md</a>에 표로 있습니다(공식 10개 레코드 중 우리는 EmbeddedImage·CameraInfo·RawData 3개; PiP·GPS·의미 미상 레코드는 일부러 안 씀). 공식 FLIR 소프트웨어(Thermal Studio·Ignite·Tools)로 열리는지는 여기서 확인할 수 없어 체크리스트에 남겼습니다. 이번에 청크 크기(공식과 같은 65524)와 가시광 사진 레코드를 맞췄습니다.</p>
+
+<h3>R2. MSX 비슷한 윤곽선 — 특허 조사와 채택안</h3>
+<div class="box warn"><b>법률 자문이 아니며 공개 배포 전 변리사 확인이 필요합니다.</b> 공개 자료(Google Patents)만 읽은 조사이고 만료일은 모두 추정입니다.</div>
+<ul>
+<li>조사한 특허 16건: FLIR US 8,520,970 계열(2030-04 ~ 2032-06 만료 추정, 모두 유효 표시), EP 2 381 417·KR 10-1773887(2031-04), US 8,749,635(2032-12), US 10,694,101(2037-03), Fluke 4건(2034~2035). US 9,635,285는 이미 만료.</li>
+<li>기존 모드(가시광 윤곽 → 열화상 색에 섞기)는 FLIR·Fluke 청구항의 핵심 요소(“가시광 영상에서 윤곽/고주파를 추출해 IR 영상에 결합”)와 겹칩니다. “이미 입혀진 표시 색에 섞는다”는 차이는 US 9,471,970 문구(“색/회색조로 표현된 IR 영상”)로는 근거가 되지 못합니다. 벡터 외곽선으로 바꾸는 안은 Fluke 청구항에 오히려 가까워 채택하지 않았습니다.</li>
+<li><b>채택: 가시광에서 아무것도 추출하지 않는 두 모드</b> — <b>등온선</b>(센서 값에서 계산한 같은 온도 선)과 <b>사진 + 등온선</b>(정렬한 사진 위에 같은 선). 표시 전용이고 측정값은 그대로입니다. 기존 윤곽선 모드는 <b>기본 꺼짐 + 릴리스 빌드에서 숨김</b>(디버그에서만). 근거·대조표·한계는 <a href="../plus/msx-patent-review.md">msx-patent-review.md</a>.</li>
+</ul>
+<figure><img src="../plus/shots/r2-contours-vs-photo.png" alt=""><figcaption>R2: 왼쪽 등온선(열화상 위), 오른쪽 사진 + 등온선(합성 장면, 한국어)</figcaption></figure>
+
+<h3>R3. 측정 조건(거리·습도·대기·보호창) — 완료</h3>
+<p>설정 &gt; <b>측정 조건</b>: 거리 0.1~200 m, 상대습도 0~100 %, 대기 온도, 보호창 온도, 기본값 버튼, 범위 밖 입력 거부. FLIR 대기 투과 모델(exiftool·Thermimage와 같은 식, 이 기기 계수를 기본으로 하고 JPEG 가져오기 때 함께 읽음)로 투과율을 계산하며 기본(1 m·50 %·20 °C)에서는 0.9957로 이전과 같습니다. 실시간·영역·카드·CSV·온도 기록·재분석·라디오메트릭 JPEG에 반영되고 옛 파일은 그대로 열립니다. <b>독립 파이썬 raw2temp와 거리 1/5/20 m × 습도 30/80 % 6개 조합에서 투과율 1e-5, 온도 0.005 °C 이내로 일치</b>(테스트 고정). 효과는 목표가 대기 온도와 많이 다르고 멀 때에야 커집니다(20 m·습도 80 %에서 37 °C 부근 +0.7 °C).</p>
+<div class="grid">
+<figure><img src="../plus/shots/r3-conditions-dialog-ko-dark.png" alt=""><figcaption>측정 조건 대화상자(다크)</figcaption></figure>
+<figure><img src="../plus/shots/r3-conditions-dialog-ko-light.png" alt=""><figcaption>측정 조건 대화상자(라이트)</figcaption></figure>
+</div>
+
+<h3>R4. 모바일</h3>
+<p>사용자가 알려 준 “기본 동작 정상”을 체크리스트에 기록했고(에이전트가 직접 본 것은 아님), 2차 변경분 확인 항목을 새로 추가했습니다. 에뮬레이터에서 한국어 라이트/다크 스크린샷과 monkey 300회(크래시 0, ANR 0)를 확인했습니다. <b>이 과정에서 버그를 하나 찾아 고쳤습니다</b>: 측정 조건 대화상자가 습도 문구의 <code>%</code> 때문에 열 때 크래시했습니다(단위 테스트·lint가 못 잡는 종류). 7개 언어를 고치고, 같은 종류의 오류를 잡는 리소스 검사 테스트를 추가했습니다. 같은 날 대화상자의 라이트 테마 가독성 문제와 입력칸 라벨 누락도 고쳤습니다.</p>
+
+<h3>2차 테스트·빌드 (로그에서 읽은 값)</h3>
+<ul>
+<li>단위 테스트 <b>228개</b> 통과(1차 말 212개), 실패 0.</li>
+<li><code>testDebugUnitTest lintDebug assembleDebug assembleRelease</code> 통과, 릴리스는 디버그 키로 서명하고 <code>apksigner verify</code> 통과, 릴리스에서 “+ 윤곽선” 옵션 숨김 확인.</li>
+<li>APK: 디버그 2,414,622 바이트, 릴리스 1,275,907 바이트.</li>
+</ul>
+
 <h2>7. 참고 링크</h2>
 <ul>
 <li><a href="../plus/progress.md">진행표 (docs/plus/progress.md)</a></li>
 <li><a href="../plus/decisions.md">결정 기록 (docs/plus/decisions.md)</a></li>
 <li><a href="../plus/device-checklist.md">실기기 체크리스트 (docs/plus/device-checklist.md)</a></li>
+<li><a href="../plus/rjpeg-compat.md">JPEG 호환 대조표</a> · <a href="../plus/msx-patent-review.md">MSX 특허 조사</a> · <a href="../plus/calibration-check.md">보정 확인</a></li>
 <li><a href="../../tools/mac/README.md">맥 도구 (tools/mac/README.md)</a></li>
 </ul>
 </body>

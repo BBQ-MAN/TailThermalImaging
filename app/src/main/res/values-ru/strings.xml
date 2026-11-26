@@ -380,7 +380,7 @@
     <string name="conditions_summary">%1$s м · влажность %2$s %% · воздух %3$s °C · окно %4$s °C</string>
     <string name="conditions_default">стандарт</string>
     <string name="cond_distance">Расстояние до объекта, м (%1$s – %2$s)</string>
-    <string name="cond_humidity">Относительная влажность, % (%1$s – %2$s)</string>
+    <string name="cond_humidity">Относительная влажность, %% (%1$s – %2$s)</string>
     <string name="cond_air">Температура воздуха, °C (%1$s – %2$s)</string>
     <string name="cond_window">Защитное окно, °C (%1$s – %2$s)</string>
     <string name="cond_note" formatted="false">Отражённая температура и излучательная способность задаются на экране излучательной способности. При 1 м, 50 % и 20 °C воздух поглощает 0,4 % сигнала; на большом расстоянии или во влажном воздухе - больше, и объект кажется холоднее.</string>

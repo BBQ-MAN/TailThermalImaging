@@ -380,7 +380,7 @@
     <string name="conditions_summary">%1$s m · humidade %2$s %% · ar %3$s °C · janela %4$s °C</string>
     <string name="conditions_default">padrão</string>
     <string name="cond_distance">Distância ao alvo, m (%1$s a %2$s)</string>
-    <string name="cond_humidity">Humidade relativa, % (%1$s a %2$s)</string>
+    <string name="cond_humidity">Humidade relativa, %% (%1$s a %2$s)</string>
     <string name="cond_air">Temperatura do ar, °C (%1$s a %2$s)</string>
     <string name="cond_window">Janela de proteção, °C (%1$s a %2$s)</string>
     <string name="cond_note" formatted="false">A temperatura refletida e a emissividade ajustam-se no ecrã da emissividade. A 1 m, 50 % e 20 °C o ar fica com 0,4 % do sinal; mais longe ou com ar húmido, mais, e o alvo parece mais frio do que é.</string>

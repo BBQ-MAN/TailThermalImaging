@@ -373,7 +373,7 @@
     <string name="conditions_summary">%1$s m · 습도 %2$s %% · 대기 %3$s °C · 보호창 %4$s °C</string>
     <string name="conditions_default">기본값</string>
     <string name="cond_distance">물체까지 거리, m (%1$s ~ %2$s)</string>
-    <string name="cond_humidity">상대습도, % (%1$s ~ %2$s)</string>
+    <string name="cond_humidity">상대습도, %% (%1$s ~ %2$s)</string>
     <string name="cond_air">대기 온도, °C (%1$s ~ %2$s)</string>
     <string name="cond_window">보호창 온도, °C (%1$s ~ %2$s)</string>
     <string name="cond_note" formatted="false">반사 온도와 방사율은 방사율 화면에서 설정합니다. 1 m, 습도 50 %, 20 °C에서는 공기가 신호의 0.4 %를 가져가지만, 멀거나 습한 공기에서는 더 많이 가져가 물체가 실제보다 차갑게 읽힙니다.</string>

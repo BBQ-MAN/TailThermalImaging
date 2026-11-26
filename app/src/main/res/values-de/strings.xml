@@ -378,7 +378,7 @@
     <string name="conditions_summary">%1$s m · %2$s %% Feuchte · Luft %3$s °C · Fenster %4$s °C</string>
     <string name="conditions_default">Standard</string>
     <string name="cond_distance">Entfernung zum Objekt, m (%1$s bis %2$s)</string>
-    <string name="cond_humidity">Relative Luftfeuchte, % (%1$s bis %2$s)</string>
+    <string name="cond_humidity">Relative Luftfeuchte, %% (%1$s bis %2$s)</string>
     <string name="cond_air">Lufttemperatur, °C (%1$s bis %2$s)</string>
     <string name="cond_window">Schutzfenster, °C (%1$s bis %2$s)</string>
     <string name="cond_note" formatted="false">Reflektierte Temperatur und Emissionsgrad stellt man auf dem Emissionsgrad-Bildschirm ein. Bei 1 m, 50 % und 20 °C nimmt die Luft 0,4 % des Signals; weiter weg oder bei feuchter Luft mehr, und das Objekt wirkt kälter als es ist.</string>
