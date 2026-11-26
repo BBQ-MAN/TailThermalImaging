@@ -48,7 +48,7 @@ M0~M6, M8은 끝났고, M7(맥 뷰어)은 코드와 오프라인 테스트까지
 <tr class="ok"><td>동영상 녹화</td><td>됨 (M5)</td><td>측정 표시가 들어간 MP4 + 선택 시 원시 카운트(PGM 연속) 보관.</td></tr>
 <tr class="part"><td>MSX 비슷한 윤곽선 합성</td><td>됨, <b>특허 주의</b> (M8)</td><td>가시광 사진의 윤곽선을 열화상 위에 얹는 표시 옵션. upstream은 MSX가 특허라서 일부러 안 했던 기능이라, 공개 배포 전 검토 필요(아래 “결정 필요”).</td></tr>
 <tr class="ok"><td>다른 기기에서 보기 (아이폰·PC)</td><td>됨 (M4, 실기 미확인)</td><td>같은 Wi-Fi의 브라우저로 실시간 영상·온도·사진 저장. 앱 안 스위치로 켬, 기본 꺼짐.</td></tr>
-<tr class="part"><td>맥에서 직접 보기</td><td>부분 (M7)</td><td>맥용 도구는 만들었으나 카메라가 멈춰서 실기 확인 못 함.</td></tr>
+<tr class="hw"><td>맥에서 카메라 직접 연결</td><td>macOS 한계 (M7)</td><td>실기 시험으로 원인 확정: 맥 커널이 카메라의 시동 명령을 가로챕니다. 폰 LAN 뷰어로 대체.</td></tr>
 <tr class="ok"><td>한국어</td><td>됨 (M1)</td><td>전체 번역(원어민 검수 전).</td></tr>
 <tr class="no"><td>거리·습도·대기 보정 입력</td><td>안 함</td><td>앱은 1 m·습도 50 %·20 °C 가정으로 고정. 필요하면 다음 과제.</td></tr>
 <tr class="no"><td>PDF 보고서, 파노라마, 클라우드 연동</td><td>안 함</td><td>범위 밖.</td></tr>
@@ -66,7 +66,7 @@ M0~M6, M8은 끝났고, M7(맥 뷰어)은 코드와 오프라인 테스트까지
 <tr><td>M4 LAN 뷰어</td><td class="ok">완료 (실기 미확인)</td><td>JDK 소켓만으로 만든 서버, QR 코드(자체 구현), 한국어 웹 페이지. 보안 설계를 opus가 검토해 지적 대부분을 반영. 에뮬레이터에서 <code>nc</code>와 맥의 헤드리스 Chrome으로 실제 동작 확인.</td></tr>
 <tr><td>M5 동영상</td><td class="ok">완료</td><td>화면 그대로 H.264 MP4(880×1280, 63프레임/7.6초 확인), 셔터 길게 누르기로 시작·종료, 원시 카운트 PGM 연속.</td></tr>
 <tr><td>M6 FLIR JPEG</td><td class="ok">완료</td><td>exiftool이 Planck·방사율·촬영 시각·원시 열화상을 읽고, exiftool 값만으로 독립 계산한 온도가 앱 표시값과 일치(최소 7.3/최대 79.2 °C). opus 검토로 날짜 필드·자기 파일 가져오기 문제를 고침.</td></tr>
-<tr><td>M7 맥 뷰어</td><td class="part">부분 완료</td><td>IOKit로 시동 명령을 보내는 방법을 찾음(카메라가 요청을 받아들임). 그 뒤 카메라가 응답을 멈춰 프레임 읽기는 못 함 → <b>사용자 조치 필요</b>.</td></tr>
+<tr><td>M7 맥 뷰어</td><td class="no">실기 시험 결과: 맥에서는 불가능</td><td>재연결 후 단계별 진단: 제어 요청·텔레메트리는 정상이지만, 카메라의 시동 명령(SET_INTERFACE)을 macOS 커널이 대체 설정 전환으로 처리해 <b>프레임 끝점(0x85)이 사라집니다</b>(IOKit·libusb 모두 동일, 되돌리면 카메라가 멈춤). 일반 macOS에서는 고칠 수 없습니다(DriverKit 확장만 가능성). <b>대안: 폰의 LAN 뷰어를 맥 브라우저로 여세요</b>(M4). 근거 표: <code>tools/mac/README.md</code>, D-23.</td></tr>
 <tr><td>M8 화질</td><td class="ok">완료</td><td>부드럽게(바이큐빅) / + 윤곽선 표시. 표시 전용임을 화면 문구·테스트로 보장.</td></tr>
 </table>
 
@@ -77,7 +77,7 @@ M0~M6, M8은 끝났고, M7(맥 뷰어)은 코드와 오프라인 테스트까지
 <li>APK: 디버그 <code>app/build/outputs/apk/debug/app-debug.apk</code> 2,106,989 바이트 · 릴리스 <code>app/build/outputs/apk/release/app-release.apk</code> 1,258,435 바이트.</li>
 <li>에뮬레이터 스모크(재생 소스 + monkey 400 이벤트): 크래시 0, ANR 0, 앱 쪽 오류 로그 없음.</li>
 <li>커밋: 기능·정리 커밋 10개에 보고서 관련 커밋이 더해집니다(<code>git log 946d25f..HEAD</code>로 확인; 로컬만, push·merge·rebase 없음).</li>
-<li>맥 도구 오프라인 테스트 9개(파이썬 <code>tools/mac/flir_mac.py selftest</code>).</li>
+<li>맥 도구 오프라인 테스트 10개(파이썬 <code>tools/mac/flir_mac.py selftest</code>); 실기 시험은 위 M7 행.</li>
 </ul>
 
 <h2>3. 화면 (에뮬레이터, 합성 장면)</h2>
@@ -117,7 +117,7 @@ M0~M6, M8은 끝났고, M7(맥 뷰어)은 코드와 오프라인 테스트까지
 <div class="box warn"><b>② upstream에 한국어 번역을 PR로 기여할지</b> — 번역(<code>values-ko</code>)은 독립 파일이라 기여하기 쉽습니다. 다만 원어민 검수 전이고, 새 문자열을 7개 언어로 넣느라 다른 4개 언어(독·스·프·포)와 러시아어 번역도 제가 기계 수준으로 썼으니 기여 전에 검수가 필요합니다.</div>
 <div class="box warn"><b>③ 공개 저장소·배포 여부</b> — 배포하려면: GPL-3.0 의무(소스 제공, 고지 유지: NOTICE에 이 포크를 추가해 둠), FLIR 상표 표기(“호환 대상” 표시만), <b>MSX 비슷한 윤곽선 모드의 특허 검토</b>(제가 특허 상태를 확인하지 못했습니다), LAN 뷰어의 평문 통신 한계 고지(README에 적음)를 점검해야 합니다.</div>
 <div class="box warn"><b>④ 상수 가져오기용 원본 JPEG</b> — 이미 <code>_inbox</code>에 있는 파일이 그것으로 보입니다(위 빨간 상자 참고). 이 파일을 폰으로 옮겨 가져오기를 해 주세요. 폰에서 가져온 뒤 얼음물·끓는 물로 확인하는 순서는 체크리스트에 있습니다.</div>
-<div class="box warn"><b>⑤ 맥 뷰어(M7)</b> — 카메라를 맥에서 뽑았다 다시 꽂고 전원을 켠 뒤 <code>tools/mac/README.md</code> 순서로 한 번 시험해 주세요. 결과를 알려 주시면 이어서 마무리하겠습니다.</div>
+<div class="box warn"><b>⑤ 맥 뷰어(M7)</b> — 실기 시험을 마쳤고 일반 macOS에서는 불가능한 것으로 확정했습니다(위 표). 맥에서 보시려면 폰의 LAN 뷰어를 쓰세요. Linux 기기에서 쓰실 생각이 있으면 알려 주세요(같은 도구를 시험해 볼 수 있습니다).</div>
 
 <h2>6. 제가 확인하지 못한 것 (솔직한 목록)</h2>
 <ul>
