@@ -38,6 +38,14 @@ import time
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DEBUG = False
+
+
+def dbg(*args):
+    """Step-by-step trace on stderr, for --debug."""
+    if DEBUG:
+        print("[debug %.2f]" % (time.time() % 1000), *args, file=sys.stderr, flush=True)
+
 VID, PID = 0x09CB, 0x1996
 EP_TELEMETRY, EP_STATUS, EP_FRAME = 0x81, 0x83, 0x85
 MAGIC = b"\xEF\xBE\x00\x00"
@@ -78,6 +86,21 @@ def parse_frame(frame):
     j0 = t0 + thermal
     s0 = j0 + jpeg
     return frame[t0:j0], frame[j0:s0], frame[s0:s0 + status].decode("latin1", "ignore").strip("\0")
+
+
+def sled_information(text):
+    """The `data` of the sledInformation message in [text] (EP 0x81 carries binary headers and several JSON messages)."""
+    decoder = json.JSONDecoder()
+    at = text.find("{")
+    while at >= 0:
+        try:
+            obj, end = decoder.raw_decode(text, at)
+            if isinstance(obj, dict) and obj.get("type") == "sledInformation":
+                return obj.get("data", {})
+            at = text.find("{", end)
+        except ValueError:
+            at = text.find("{", at + 1)
+    return {}
 
 
 def geometry_for(thermal_size):
@@ -203,6 +226,7 @@ def ctl(interface, *requests):
     for value, index, length in requests:
         args += ["0x01", "0x0B", str(value), str(index), str(length)]
     out = subprocess.run(args, capture_output=True, text=True)
+    dbg("flir_ctl", " ".join(args[1:]), "->", "exit %d" % out.returncode, out.stdout.strip().replace("\n", " | "), out.stderr.strip())
     if out.returncode != 0:
         raise RuntimeError("flir_ctl failed (%d): %s%s\n"
                            "If every request times out (0xe00002d6) the camera has stopped answering: "
@@ -221,19 +245,24 @@ class Camera:
         self.dev = None
         self.geometry = None
         self.little_endian = True
+        self.last_error = {}
 
     def _open(self):
         self.dev = self.usb.find(idVendor=VID, idProduct=PID, backend=self.backend)
+        dbg("libusb find:", "found" if self.dev is not None else "NOT FOUND")
         if self.dev is None:
             raise RuntimeError("FLIR ONE not found: plug it in and switch it on")
         try:
             self.dev.set_configuration(3)
-        except self.usb.USBError:
-            pass
+            dbg("set_configuration(3) ok")
+        except self.usb.USBError as e:
+            dbg("set_configuration(3):", e)
         for n in (0, 1, 2):
             try:
                 self.util.claim_interface(self.dev, n)
+                dbg("claim interface", n, "ok")
             except self.usb.USBError as e:
+                dbg("claim interface", n, "FAILED:", e)
                 print("claim", n, e, file=sys.stderr)
 
     def _close(self):
@@ -244,7 +273,8 @@ class Camera:
     def _read(self, endpoint, size, timeout):
         try:
             return bytes(self.dev.read(endpoint, size, timeout))
-        except self.usb.USBError:
+        except self.usb.USBError as e:
+            self.last_error[endpoint] = "%s (errno %s)" % (e, getattr(e, "errno", None))
             return b""
 
     def start(self):
@@ -258,15 +288,14 @@ class Camera:
             if b"sledInformation" in tele and tele.rstrip(b"\0").endswith(b"}"):
                 break
         text = tele.decode("latin1")
-        start = text.find("{")
-        sled = text[start:text.rfind("}") + 1] if start >= 0 else ""
-        try:
-            info = json.loads(sled).get("sledInformation", {}) if sled else {}
-        except ValueError:
-            info = {}
+        dbg("EP 0x81 telemetry: %d bytes, sledInformation %s, last error: %s" % (
+            len(tele), "seen" if "sledInformation" in text else "NOT seen", self.last_error.get(EP_TELEMETRY)))
+        info = sled_information(text)
         if info.get("thermalWidth") and info.get("thermalHeight"):
             self.geometry = (int(info["thermalWidth"]), int(info["thermalHeight"]))
-        self.little_endian = str(info.get("bigEndianThermal", "1")) == "0"
+        # This unit says "0"; a camera that does not say is taken as little-endian too.
+        self.little_endian = str(info.get("bigEndianThermal", "0")) == "0"
+        dbg("geometry", self.geometry, "little_endian", self.little_endian)
         self._close()
         ctl(2, (1, 2, 2))
         self._open()
@@ -280,15 +309,31 @@ class Camera:
         """Yields (counts array, jpeg bytes, status) for every usable frame, forever."""
         buf = bytearray()
         last = time.time()
+        reads = total = 0
+        magic_seen = False
         while True:
             data = self._read(EP_FRAME, 65536, 200)
+            reads += 1
+            total += len(data)
+            if DEBUG and (reads <= 5 or reads % 25 == 0):
+                dbg("EP 0x85 read #%d: %d bytes (total %d)%s" % (
+                    reads, len(data), total, "" if data else "  error: %s" % self.last_error.get(EP_FRAME)))
             buf += data
+            if DEBUG and not magic_seen and MAGIC in buf:
+                magic_seen = True
+                dbg("frame magic EF BE 00 00 found at offset", buf.find(MAGIC), "after", total, "bytes")
             for ep in (EP_TELEMETRY, EP_STATUS):
                 self._read(ep, 16384, 5)
             if data:
                 last = time.time()
             elif time.time() - last > timeout_s:
-                raise RuntimeError("no frames for %.0f s" % timeout_s)
+                raise RuntimeError(
+                    "no frames for %.0f s (EP 0x85: %d reads, %d bytes, last error: %s).\n"
+                    "On macOS this is expected: the camera's start command is a SET_INTERFACE request, the "
+                    "kernel turns every such request into a real alternate-setting switch, and that removes "
+                    "the frame endpoint from the interface (see tools/mac/README.md). Use the phone's LAN "
+                    "viewer in a browser on this Mac, or run this on Linux." % (
+                        timeout_s, reads, total, self.last_error.get(EP_FRAME)))
             for frame in split_frames(buf):
                 payload, jpeg, status = parse_frame(frame)
                 if is_ffc(status):
@@ -429,6 +474,7 @@ def cmd_selftest(_args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    ap.add_argument("--debug", action="store_true", help="trace every step on stderr")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("record")
     r.add_argument("outdir")
@@ -441,6 +487,8 @@ def main():
     v.set_defaults(fn=cmd_view)
     sub.add_parser("selftest").set_defaults(fn=cmd_selftest)
     args = ap.parse_args()
+    global DEBUG
+    DEBUG = args.debug
     args.fn(args)
 
 

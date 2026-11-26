@@ -72,6 +72,17 @@ class DecodeTest(unittest.TestCase):
         self.assertFalse(m.plausible(np.full((60, 80), 65000, np.uint16)))
 
 
+class TelemetryTest(unittest.TestCase):
+    def test_sled_information_is_found_among_other_messages_and_binary_headers(self):
+        blob = ("\xcc\x01\x00\x00\x01{\"type\":\"batteryVoltageUpdate\",\"data\":{\"voltage\":4.0}}\x00"
+                "\xcc\x01\x00\x00\x01\x04\x02{\"type\":\"sledInformation\",\"data\":{\"thermalWidth\":\"80\","
+                "\"thermalHeight\":\"60\",\"bigEndianThermal\":\"0\"}}\x00")
+        info = m.sled_information(blob)
+        self.assertEqual((info["thermalWidth"], info["thermalHeight"]), ("80", "60"))
+        self.assertEqual(m.sled_information("garbage { not json"), {})
+        self.assertEqual(m.sled_information('{"type":"batteryVoltageUpdate","data":{}}'), {})
+
+
 class ConversionTest(unittest.TestCase):
     def test_a_temperature_survives_the_trip_through_counts(self):
         c = m.Conversion()
