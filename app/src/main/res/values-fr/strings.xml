@@ -376,4 +376,15 @@
     <string name="detail_smooth">LISSÉ</string>
     <string name="detail_edges">+ CONTOURS</string>
     <string name="detail_note">Comment l\'image est dessinée : avec les 80×60 pixels du capteur, agrandie en douceur, ou agrandie avec les contours de la photo visible par-dessus. Cela ne change que l\'affichage : toutes les températures, points, zones, lignes et repères sont lus sur les pixels propres du capteur, jamais sur l\'image agrandie.</string>
+    <string name="row_conditions">Conditions de mesure</string>
+    <string name="conditions_summary">%1$s m · humidité %2$s %% · air %3$s °C · fenêtre %4$s °C</string>
+    <string name="conditions_default">standard</string>
+    <string name="cond_distance">Distance à la cible, m (%1$s à %2$s)</string>
+    <string name="cond_humidity">Humidité relative, % (%1$s à %2$s)</string>
+    <string name="cond_air">Température de l\'air, °C (%1$s à %2$s)</string>
+    <string name="cond_window">Fenêtre de protection, °C (%1$s à %2$s)</string>
+    <string name="cond_note" formatted="false">La température réfléchie et l\'émissivité se règlent sur l\'écran de l\'émissivité. À 1 m, 50 % et 20 °C l\'air prend 0,4 % du signal ; plus loin ou dans l\'air humide, davantage, et la cible paraît plus froide qu\'elle n\'est.</string>
+    <string name="cond_reset">Par défaut</string>
+    <string name="cond_invalid">Saisissez des nombres dans les plages indiquées.</string>
+    <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
 </resources>

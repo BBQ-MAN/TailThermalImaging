@@ -166,22 +166,22 @@ object FffWriter {
         b.putShort(0x0C, (width - 1).toShort())
         b.putShort(0x10, (height - 1).toShort())
         b.putFloat(0x20, p.emissivity.toFloat())
-        b.putFloat(0x24, 1f)                                        // object distance, m
+        b.putFloat(0x24, p.objectDistance.toFloat())                // object distance, m
         b.putFloat(0x28, p.reflectedTemperature.toFloat())
         b.putFloat(0x2C, p.atmosphericTemperature.toFloat())
         b.putFloat(0x30, p.irWindowTemperature.toFloat())
         b.putFloat(0x34, p.irWindowTransmission.toFloat())
-        b.putFloat(0x3C, 0.5f)                                      // relative humidity
+        b.putFloat(0x3C, p.relativeHumidity.toFloat())              // relative humidity, 0..1
         b.putFloat(0x58, p.r1.toFloat())
         b.putFloat(0x5C, p.b.toFloat())
         b.putFloat(0x60, p.f.toFloat())
-        // FLIR's atmosphere model at its defaults (1 m, 50 %, 20 C): what makes
-        // exiftool-based tools arrive at the 0.9957 the conversion here uses.
-        b.putFloat(0x70, 0.006569f)
-        b.putFloat(0x74, 0.01262f)
-        b.putFloat(0x78, -0.002276f)
-        b.putFloat(0x7C, -0.006677f)
-        b.putFloat(0x80, 1.9f)
+        // FLIR's atmosphere model: with these, exiftool-based tools get the same transmission
+        // from distance, humidity and air temperature as [AirCoefficients.transmission].
+        b.putFloat(0x70, p.air.alpha1.toFloat())
+        b.putFloat(0x74, p.air.alpha2.toFloat())
+        b.putFloat(0x78, p.air.beta1.toFloat())
+        b.putFloat(0x7C, p.air.beta2.toFloat())
+        b.putFloat(0x80, p.air.x.toFloat())
         // The camera's working and clipping ranges in kelvin, as the official files have them.
         for ((at, k) in listOf(0x90 to 393.15f, 0x94 to 233.15f, 0x98 to 423.15f, 0x9C to 213.15f,
             0xA0 to 393.15f, 0xA4 to 233.15f, 0xA8 to 423.15f, 0xAC to 213.15f)) b.putFloat(at, k)

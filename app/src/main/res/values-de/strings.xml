@@ -374,4 +374,15 @@
     <string name="detail_smooth">GLATT</string>
     <string name="detail_edges">+ KONTUREN</string>
     <string name="detail_note">Wie das Bild gezeichnet wird: als 80×60-Pixel des Sensors, glatt vergrößert oder vergrößert mit den Konturen des sichtbaren Fotos darüber. Das ändert nur die Anzeige: Alle Temperaturen, Messpunkte, Bereiche, Linien und Markierungen werden aus den eigenen Pixeln des Sensors gelesen, nie aus dem vergrößerten Bild.</string>
+    <string name="row_conditions">Messbedingungen</string>
+    <string name="conditions_summary">%1$s m · %2$s %% Feuchte · Luft %3$s °C · Fenster %4$s °C</string>
+    <string name="conditions_default">Standard</string>
+    <string name="cond_distance">Entfernung zum Objekt, m (%1$s bis %2$s)</string>
+    <string name="cond_humidity">Relative Luftfeuchte, % (%1$s bis %2$s)</string>
+    <string name="cond_air">Lufttemperatur, °C (%1$s bis %2$s)</string>
+    <string name="cond_window">Schutzfenster, °C (%1$s bis %2$s)</string>
+    <string name="cond_note" formatted="false">Reflektierte Temperatur und Emissionsgrad stellt man auf dem Emissionsgrad-Bildschirm ein. Bei 1 m, 50 % und 20 °C nimmt die Luft 0,4 % des Signals; weiter weg oder bei feuchter Luft mehr, und das Objekt wirkt kälter als es ist.</string>
+    <string name="cond_reset">Standard</string>
+    <string name="cond_invalid">Zahlen innerhalb der angezeigten Bereiche eingeben.</string>
+    <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
 </resources>

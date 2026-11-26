@@ -18,3 +18,13 @@
 ## 재생 소스 사용법 (에뮬레이터)
 `adb -s emulator-5554 shell am start -n kr.bbqman.kelvinscope/com.fluxfilament.thermalcam.MainActivity --ez playback true`
 (디버그 빌드에서만 동작. 프레임: `app/src/debug/assets/playback/*.pgm`)
+
+## 2차 (2026-11-26 사용자 추가 지시)
+원문: "라디오메트릭 JPEG 지원 확인 / MSX 비슷한 윤곽선 합성, 특허를 피해서 할수 있는방법 모색 / 모바일에서 정상 작동 확인 / 옵션에 거리·습도·대기 보정 입력칸 만들기 / 맥은 잠시후 확인"
+
+| 단계 | 상태 | 커밋/메모 |
+|---|---|---|
+| R3 측정 조건(거리·습도·대기·보호창) | 완료 | `AirCoefficients`(FLIR 대기 투과 모델)·`Conditions`, 설정 > 측정 조건, 카드·CSV·JPEG·재분석 반영, 독립 `raw2temp_ref.py`와 대조 테스트. D-20 |
+| R1 라디오메트릭 JPEG 구조 대조 | 대기 | |
+| R2 MSX 특허 조사·회피 | 진행 중 | opus 조사(`docs/plus/msx-patent-review.md`) |
+| R4 모바일 확인 항목·스크린샷·monkey | 대기 | |

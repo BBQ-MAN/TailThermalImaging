@@ -141,6 +141,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         const val PREF_CENTER = "centerSpot"
         const val PREF_VIDEO_COUNTS = "videoCounts"
         const val PREF_RJPEG = "radiometricJpeg"
+        const val PREF_COND = "cond_"
         const val PREF_DETAIL = "detail"
         const val CENTER_CHIP_MAX_FONT_SCALE = 1.6f
         const val REQUEST_COUNTS = 42
@@ -644,6 +645,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         buildPresetRows()
         buildMaterialRows()
         setUpReflected()
+        loadConditions()
         metalSwatch.background = metalSwatchDrawable()
 
         updateBlendTool()
@@ -925,6 +927,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         buildTimelapseOptions()
         findViewById<View>(R.id.rowOpenSnapshot).setOnClickListener { showGallery() }
         findViewById<View>(R.id.rowLan).setOnClickListener { toggleLan() }
+        findViewById<View>(R.id.rowConditions).setOnClickListener { editConditions() }
         findViewById<View>(R.id.rowVideo).setOnClickListener { toggleRecording() }
         findViewById<Switch>(R.id.rjpegSwitch).isChecked = prefs.getBoolean(PREF_RJPEG, false)
         findViewById<View>(R.id.rowRjpeg).setOnClickListener {
@@ -1480,7 +1483,10 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
 
     /** New constants move what every count means in degrees, as a correction does. */
     private fun applyConstants(constants: CameraConstants) {
+        val planckBeforeConstants = planck
         planck = constants.applyTo(planck)
+        // The camera's constants are not what the user set for the air and the window.
+        planck = Conditions.of(planckBeforeConstants).applyTo(planck)
         applyRange()
         refreshLegend()
         refreshSummaries()
@@ -2008,6 +2014,74 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         }))
     }
 
+    private fun loadConditions() {
+        fun f(k: String, d: Double) = prefs.getFloat(PREF_COND + k, d.toFloat()).toDouble()
+        val d = Conditions()
+        planck = Conditions(f("distance", d.distanceM), f("humidity", d.humidityPercent), f("air", d.airC), f("window", d.windowC))
+            .applyTo(planck)
+    }
+
+    /**
+     * Sets how far, how humid and how warm. Everything that reads degrees goes through
+     * [planck], so the live view, areas, cards, CSV, the log and a re-read snapshot all
+     * follow. A re-read snapshot's changes are not kept: they are put back with the rest
+     * when the review ends.
+     */
+    private fun setConditions(c: Conditions) {
+        planck = c.applyTo(planck)
+        if (review == null) {
+            val k = c.clamped()
+            prefs.edit().putFloat(PREF_COND + "distance", k.distanceM.toFloat())
+                .putFloat(PREF_COND + "humidity", k.humidityPercent.toFloat())
+                .putFloat(PREF_COND + "air", k.airC.toFloat()).putFloat(PREF_COND + "window", k.windowC.toFloat()).apply()
+        }
+        applyRange()
+        refreshLegend()
+        refreshSummaries()
+    }
+
+    private fun conditionsSummary(): String {
+        val c = Conditions.of(planck)
+        return getString(R.string.conditions_summary, dec(c.distanceM), dec(c.humidityPercent, 0), dec(c.airC), dec(c.windowC)) +
+            if (c.isDefault) " · " + getString(R.string.conditions_default) else ""
+    }
+
+    private fun editConditions() {
+        val now = Conditions.of(planck)
+        fun field(label: Int, value: Double, range: Pair<Double, Double>): EditText {
+            return EditText(this).apply {
+                hint = getString(label, dec(range.first), dec(range.second))
+                setText(dec(value, 1).replace(',', '.'))
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                    android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
+                setSingleLine()
+            }
+        }
+        val distance = field(R.string.cond_distance, now.distanceM, Conditions.DISTANCE)
+        val humidity = field(R.string.cond_humidity, now.humidityPercent, Conditions.HUMIDITY)
+        val air = field(R.string.cond_air, now.airC, Conditions.AIR)
+        val window = field(R.string.cond_window, now.windowC, Conditions.WINDOW)
+        val note = TextView(this, null, 0, R.style.Ff_RowSub).apply { setText(R.string.cond_note) }
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.row_conditions)
+            .setView(ScrollView(this).apply { addView(dialogColumn(distance, humidity, air, window, note)) })
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(R.string.cond_reset) { _, _ -> setConditions(Conditions()) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.show()
+        // Not through the listener above: it would close the dialog on a bad entry.
+        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val c = Conditions.parse(distance.text.toString(), humidity.text.toString(), air.text.toString(), window.text.toString())
+            if (c == null) {
+                toast(getString(R.string.cond_invalid))
+            } else {
+                setConditions(c)
+                dialog.dismiss()
+            }
+        }
+    }
+
     private fun reflectedC(): Int = reflectedValueOf(planck)
 
     private fun reflectedValueOf(p: Planck): Int = (p.reflectedTemperature - 273.15).roundToInt()
@@ -2333,6 +2407,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     private fun refreshSummaries() {
         refreshLan()
         refreshVideoSummary()
+        findViewById<TextView>(R.id.conditionsSummary).text = conditionsSummary()
         languageSummary.text = languageName(AppLanguage.current(this, prefs))
         val eps = planck.emissivity
         val nearest = nearestPreset(eps)
@@ -2835,6 +2910,10 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     /** The overlays as a card names them. */
     private fun overlayNotes(): List<String> {
         val notes = mutableListOf<String>()
+        // Said on the card only when they are not the usual: a far target in humid air reads differently.
+        Conditions.of(planck).takeIf { !it.isDefault }?.let { c ->
+            notes += getString(R.string.card_conditions, dec(c.distanceM), dec(c.humidityPercent, 0), dec(c.airC))
+        }
         isothermC?.let { c ->
             val (lo, hi) = Isotherm(isothermMode, c, isothermC2).celsiusBand()
             val band = when (isothermMode) {
@@ -3566,6 +3645,12 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
                 min = overall.rawToCelsius(r.minRaw), emissivity = overall.emissivity,
             )
         }
+        val c = Conditions.of(overall)
+        rows += ReadingsCsv.Row(
+            "conditions",
+            String.format(Locale.US, "distance_m=%.1f;humidity_pct=%.0f;air_c=%.1f;window_c=%.1f;reflected_c=%.1f", c.distanceM, c.humidityPercent, c.airC, c.windowC, overall.reflectedTemperature - 273.15),
+            emissivity = overall.emissivity,
+        )
         val e = Extremes.of(frame)
         rows += ReadingsCsv.Row("max", "", value = overall.rawToCelsius(e.hotRaw), emissivity = overall.emissivity)
         rows += ReadingsCsv.Row("min", "", value = overall.rawToCelsius(e.coldRaw), emissivity = overall.emissivity)

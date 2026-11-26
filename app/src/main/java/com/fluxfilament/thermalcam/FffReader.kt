@@ -36,8 +36,11 @@ data class CameraConstants(
     val atmosphericTemperature: Double,
     /** "FLIR ONE (gen 3)" and the like - shown back so the user can tell it was read. */
     val model: String,
+    /** The camera's own air-transmission coefficients; the common FLIR ones when a file has none. */
+    val air: AirCoefficients = AirCoefficients.FLIR,
 ) {
     fun applyTo(planck: Planck): Planck = planck.copy(
+        air = air,
         r1 = r1, b = b, f = f, o = o, r2 = r2,
         irWindowTransmission = irWindowTransmission,
         irWindowTemperature = irWindowTemperature,
@@ -62,13 +65,14 @@ data class CameraConstants(
     /** Kept as text: doubles round-trip through toString exactly, floats in prefs do not. */
     fun serialize(): String = listOf(
         r1, b, f, o, r2, irWindowTransmission, irWindowTemperature, atmosphericTemperature,
-    ).joinToString(";") + ";" + model.replace(';', ',')
+    ).joinToString(";") + ";" + model.replace(';', ',') +
+        ";" + listOf(air.alpha1, air.alpha2, air.beta1, air.beta2, air.x).joinToString(";")
 
     companion object {
         fun of(planck: Planck) = CameraConstants(
             planck.r1, planck.b, planck.f, planck.o, planck.r2,
             planck.irWindowTransmission, planck.irWindowTemperature, planck.atmosphericTemperature,
-            model = "",
+            model = "", air = planck.air,
         )
 
         /** What the app starts with: this fork's unit, see [Planck.THIS_UNIT]. */
@@ -76,9 +80,14 @@ data class CameraConstants(
 
         fun deserialize(text: String): CameraConstants? {
             val parts = text.split(';')
-            if (parts.size != 9) return null
+            // 9 fields before the air coefficients were kept, 14 after.
+            if (parts.size != 9 && parts.size != 14) return null
             val v = parts.take(8).map { it.toDoubleOrNull() ?: return null }
-            return CameraConstants(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], parts[8])
+            val air = if (parts.size == 14) {
+                val a = parts.drop(9).map { it.toDoubleOrNull() ?: return null }
+                AirCoefficients(a[0], a[1], a[2], a[3], a[4])
+            } else AirCoefficients.FLIR
+            return CameraConstants(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], parts[8], air)
         }
     }
 }
@@ -137,12 +146,23 @@ object FffReader {
             irWindowTemperature = le.getFloat(0x30).toDouble(),
             atmosphericTemperature = le.getFloat(0x2C).toDouble(),
             model = text(info, 0xD4, 32),
+            air = airOf(le),
         )
         // A JPEG written by this app carries the conversion it was read with - the built-in
         // one, unless the user had imported their own - not what a camera's own app wrote.
         if (constants.model.startsWith("Kelvinscope+")) throw NotFlir("written by Kelvinscope+, not by a camera's own app")
         if (!plausible(constants)) throw NotFlir("values out of range")
         return constants
+    }
+
+    /** AtmosphericTransAlpha1/2, Beta1/2 and X (0x70..0x80); the common ones if the file leaves them zero or odd. */
+    private fun airOf(le: ByteBuffer): AirCoefficients {
+        val a = AirCoefficients(
+            le.getFloat(0x70).toDouble(), le.getFloat(0x74).toDouble(), le.getFloat(0x78).toDouble(),
+            le.getFloat(0x7C).toDouble(), le.getFloat(0x80).toDouble(),
+        )
+        val sane = a.x in 0.5..3.0 && a.alpha1 in 0.0..0.1 && a.alpha2 in 0.0..0.1 && a.beta1 in -0.1..0.0 && a.beta2 in -0.1..0.0
+        return if (sane) a else AirCoefficients.FLIR
     }
 
     /**

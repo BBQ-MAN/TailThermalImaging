@@ -369,4 +369,15 @@
     <string name="detail_smooth">부드럽게</string>
     <string name="detail_edges">+ 윤곽선</string>
     <string name="detail_note">화면을 그리는 방식: 센서의 80×60 픽셀 그대로, 부드럽게 확대, 또는 확대한 위에 가시광 사진의 윤곽선을 얹기. 표시만 바뀝니다. 모든 온도, 측정점, 영역, 선, 최고·최저 표시는 확대한 그림이 아니라 항상 센서 원본 픽셀에서 읽습니다.</string>
+    <string name="row_conditions">측정 조건</string>
+    <string name="conditions_summary">%1$s m · 습도 %2$s %% · 대기 %3$s °C · 보호창 %4$s °C</string>
+    <string name="conditions_default">기본값</string>
+    <string name="cond_distance">물체까지 거리, m (%1$s ~ %2$s)</string>
+    <string name="cond_humidity">상대습도, % (%1$s ~ %2$s)</string>
+    <string name="cond_air">대기 온도, °C (%1$s ~ %2$s)</string>
+    <string name="cond_window">보호창 온도, °C (%1$s ~ %2$s)</string>
+    <string name="cond_note" formatted="false">반사 온도와 방사율은 방사율 화면에서 설정합니다. 1 m, 습도 50 %, 20 °C에서는 공기가 신호의 0.4 %를 가져가지만, 멀거나 습한 공기에서는 더 많이 가져가 물체가 실제보다 차갑게 읽힙니다.</string>
+    <string name="cond_reset">기본값</string>
+    <string name="cond_invalid">표시된 범위 안의 숫자를 입력하세요.</string>
+    <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
 </resources>

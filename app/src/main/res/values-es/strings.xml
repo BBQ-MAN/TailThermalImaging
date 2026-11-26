@@ -376,4 +376,15 @@
     <string name="detail_smooth">SUAVE</string>
     <string name="detail_edges">+ CONTORNOS</string>
     <string name="detail_note">Cómo se dibuja la imagen: con los 80×60 píxeles del sensor, ampliada con suavidad, o ampliada con los contornos de la foto visible encima. Solo cambia lo que se ve: todas las temperaturas, puntos, áreas, líneas y marcas se leen de los píxeles propios del sensor, nunca de la imagen ampliada.</string>
+    <string name="row_conditions">Condiciones de medición</string>
+    <string name="conditions_summary">%1$s m · humedad %2$s %% · aire %3$s °C · ventana %4$s °C</string>
+    <string name="conditions_default">estándar</string>
+    <string name="cond_distance">Distancia al objeto, m (%1$s a %2$s)</string>
+    <string name="cond_humidity">Humedad relativa, % (%1$s a %2$s)</string>
+    <string name="cond_air">Temperatura del aire, °C (%1$s a %2$s)</string>
+    <string name="cond_window">Ventana protectora, °C (%1$s a %2$s)</string>
+    <string name="cond_note" formatted="false">La temperatura reflejada y la emisividad se ajustan en la pantalla de emisividad. A 1 m, 50 % y 20 °C el aire se lleva el 0,4 % de la señal; más lejos o con aire húmedo, más, y el objeto parece más frío de lo que es.</string>
+    <string name="cond_reset">Predeterminados</string>
+    <string name="cond_invalid">Introduzca números dentro de los rangos indicados.</string>
+    <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
 </resources>

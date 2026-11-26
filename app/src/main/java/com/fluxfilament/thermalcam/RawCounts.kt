@@ -51,6 +51,8 @@ object RawCounts {
             "window_k" to planck.irWindowTemperature.toString(),
             "air_k" to planck.atmosphericTemperature.toString(),
             "air_transmission" to planck.atmosphericTransmission.toString(),
+            "object_distance_m" to planck.objectDistance.toString(),
+            "relative_humidity" to planck.relativeHumidity.toString(),
             "correction_gain" to planck.correction.gain.toString(),
             "correction_offset" to planck.correction.offset.toString(),
             // The USB stream carries counts divided by four; Planck works on the full scale.
@@ -213,6 +215,9 @@ object RawCounts {
             irWindowTemperature = d("window_k") ?: return null,
             atmosphericTemperature = d("air_k") ?: return null,
             atmosphericTransmission = d("air_transmission") ?: return null,
+            // Files from before these were kept were read at 1 m and 50 %.
+            objectDistance = d("object_distance_m") ?: 1.0,
+            relativeHumidity = d("relative_humidity") ?: 0.5,
             correction = Correction(d("correction_gain") ?: 1.0, d("correction_offset") ?: 0.0),
         )
     }

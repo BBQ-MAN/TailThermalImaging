@@ -376,4 +376,15 @@
     <string name="detail_smooth">ГЛАДКО</string>
     <string name="detail_edges">+ КОНТУРЫ</string>
     <string name="detail_note">Как рисуется изображение: пикселями датчика 80×60, плавно увеличенным или увеличенным с контурами видимого снимка сверху. Меняется только отображение: все температуры, точки, области, линия и метки считываются с собственных пикселей датчика, а не с увеличенного изображения.</string>
+    <string name="row_conditions">Условия измерения</string>
+    <string name="conditions_summary">%1$s м · влажность %2$s %% · воздух %3$s °C · окно %4$s °C</string>
+    <string name="conditions_default">стандарт</string>
+    <string name="cond_distance">Расстояние до объекта, м (%1$s – %2$s)</string>
+    <string name="cond_humidity">Относительная влажность, % (%1$s – %2$s)</string>
+    <string name="cond_air">Температура воздуха, °C (%1$s – %2$s)</string>
+    <string name="cond_window">Защитное окно, °C (%1$s – %2$s)</string>
+    <string name="cond_note" formatted="false">Отражённая температура и излучательная способность задаются на экране излучательной способности. При 1 м, 50 % и 20 °C воздух поглощает 0,4 % сигнала; на большом расстоянии или во влажном воздухе - больше, и объект кажется холоднее.</string>
+    <string name="cond_reset">По умолчанию</string>
+    <string name="cond_invalid">Введите числа в указанных пределах.</string>
+    <string name="card_conditions">%1$s м · %2$s %% · %3$s °C</string>
 </resources>

@@ -25,6 +25,29 @@ import kotlin.math.exp
 import kotlin.math.ln
 
 /**
+ * FLIR's model of how much of the radiation survives [distance] metres of air: two
+ * exponentials with the camera's own alpha, beta and X, fed with the water vapour the
+ * humidity and temperature give. The form is exiftool's and Thermimage's `raw2temp`
+ * (a published, widely re-implemented equation), and the constants are the ones every
+ * FLIR ONE JPEG carries in CameraInfo (AtmosphericTransAlpha1/2, Beta1/2, X).
+ */
+data class AirCoefficients(val alpha1: Double, val alpha2: Double, val beta1: Double, val beta2: Double, val x: Double) {
+
+    /** Fraction transmitted over [distanceM] metres at [humidity] (0..1) and [airC] degrees. */
+    fun transmission(distanceM: Double, humidity: Double, airC: Double): Double {
+        val water = humidity * exp(1.5587 + 0.06939 * airC - 0.00027816 * airC * airC + 0.00000068455 * airC * airC * airC)
+        val root = kotlin.math.sqrt(distanceM / 2.0)
+        return x * exp(-root * (alpha1 + beta1 * kotlin.math.sqrt(water))) +
+            (1 - x) * exp(-root * (alpha2 + beta2 * kotlin.math.sqrt(water)))
+    }
+
+    companion object {
+        /** As the official app wrote them in the JPEG of this fork's unit; the same in every FLIR ONE file seen. */
+        val FLIR = AirCoefficients(0.006569, 0.01262, -0.002276, -0.006677, 1.9)
+    }
+}
+
+/**
  * Converts raw sensor counts to degrees Celsius.
  *
  * The five Planck coefficients are **per camera unit**, written into every JPEG
@@ -89,7 +112,31 @@ data class Planck(
      * both directions so that every reading, the scale and a fixed window agree.
      */
     val correction: Correction = Correction.NONE,
+    /**
+     * What the air between camera and target is assumed to be: how far, how humid. They
+     * only matter through [atmosphericTransmission] and [atmosphericTemperature], which
+     * [withConditions] works out from them; kept here so a snapshot, a card and a JPEG
+     * can say what they were read with.
+     */
+    val objectDistance: Double = 1.0,
+    val relativeHumidity: Double = 0.5,
+    val air: AirCoefficients = AirCoefficients.FLIR,
 ) {
+
+    /**
+     * The same camera and settings under other conditions: [distanceM] metres of air at
+     * [humidity] (0..1) and [airC], and the protective window at [windowC]. Transmission
+     * comes from [AirCoefficients.transmission]; 1 m, 50 %, 20 C gives the 0.9957 this
+     * class has always used.
+     */
+    fun withConditions(distanceM: Double, humidity: Double, airC: Double, windowC: Double): Planck = copy(
+        objectDistance = distanceM,
+        relativeHumidity = humidity,
+        atmosphericTemperature = airC + 273.15,
+        atmosphericTransmission = air.transmission(distanceM, humidity, airC),
+        irWindowTemperature = windowC + 273.15,
+    )
+
 
     /**
      * Counts arriving over USB are a quarter of the scale the coefficients are
