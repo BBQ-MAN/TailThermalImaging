@@ -637,6 +637,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         buildPaletteStrip()
         buildRotationOptions()
         detail = prefs.getString(PREF_DETAIL, null)?.let { n -> DetailMode.entries.firstOrNull { it.name == n } } ?: DetailMode.PIXELS
+        if (detail == DetailMode.EDGES && !outlinesAllowed) detail = DetailMode.SMOOTH
         buildDetailOptions()
         buildThemeOptions()
         measureAreas.setCount(prefs.getInt(PREF_AREAS, 0))
@@ -2362,8 +2363,10 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         listOf(
             DetailMode.PIXELS to R.string.detail_pixels,
             DetailMode.SMOOTH to R.string.detail_smooth,
+            DetailMode.CONTOURS to R.string.detail_contours,
+            DetailMode.PHOTO_CONTOURS to R.string.detail_photo,
             DetailMode.EDGES to R.string.detail_edges,
-        ).forEachIndexed { index, (mode, label) ->
+        ).filter { (mode, _) -> mode != DetailMode.EDGES || outlinesAllowed }.forEachIndexed { index, (mode, label) ->
             val selected = detail == mode
             val option = TextView(this, null, 0, R.style.Ff_Mono).apply {
                 setText(label)
@@ -2394,8 +2397,32 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
     private fun detailed(frame: ThermalFrame, thermal: Bitmap): Bitmap = when (detail) {
         DetailMode.PIXELS -> thermal
         DetailMode.SMOOTH -> compositor.smooth(thermal)
+        DetailMode.CONTOURS -> compositor.composeContours(frame, compositor.smooth(thermal), false, contourLines(frame))
+        DetailMode.PHOTO_CONTOURS -> compositor.composeContours(frame, compositor.smooth(thermal), true, contourLines(frame))
         DetailMode.EDGES -> compositor.smooth(thermal).let { big -> compositor.composeEdges(frame, big) ?: big }
     }
+
+    /**
+     * Isotherms of [frame] at round temperatures, each in the colour the palette gives that
+     * temperature in the current window. Worked out from the counts and nothing else.
+     */
+    private fun contourLines(frame: ThermalFrame): List<Pair<FloatArray, Int>> {
+        val calibration = planck
+        val window = renderer.fixedRange ?: renderer.autoRange
+        val lut = renderer.palette.lut
+        return Contours.levels(calibration.rawToCelsius(frame.min), calibration.rawToCelsius(frame.max)).mapNotNull { c ->
+            val level = calibration.celsiusToRaw(c)
+            if (level.isNaN()) return@mapNotNull null
+            val colour = window?.let {
+                lut[(((level - it.lo) / (it.hi - it.lo).coerceAtLeast(1f)).coerceIn(0.0, 1.0) * 255).toInt()]
+            } ?: Color.WHITE
+            Contours.segments(frame.raw, frame.width, frame.height, level) to colour
+        }
+    }
+
+    /** The outline mode borrows the photo's edges and is for debug builds only (D-20). */
+    private val outlinesAllowed: Boolean
+        get() = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
 
     private fun pickRotation(degrees: Int) {
         rotation = degrees

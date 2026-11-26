@@ -368,7 +368,7 @@
     <string name="detail_pixels">픽셀</string>
     <string name="detail_smooth">부드럽게</string>
     <string name="detail_edges">+ 윤곽선</string>
-    <string name="detail_note">화면을 그리는 방식: 센서의 80×60 픽셀 그대로, 부드럽게 확대, 또는 확대한 위에 가시광 사진의 윤곽선을 얹기. 표시만 바뀝니다. 모든 온도, 측정점, 영역, 선, 최고·최저 표시는 확대한 그림이 아니라 항상 센서 원본 픽셀에서 읽습니다.</string>
+    <string name="detail_note">화면을 그리는 방식: 센서의 80×60 픽셀 그대로, 부드럽게 확대, 그 위에 같은 온도를 잇는 선(1·2·5·10도 간격), 또는 합성처럼 정렬한 가시광 사진 위에 같은 선. 표시만 바뀝니다. 모든 온도, 측정점, 영역, 선, 최고·최저 표시는 확대한 그림이 아니라 항상 센서 원본 픽셀에서 읽고, 등온선도 사진이 아니라 센서의 값에서 계산합니다.</string>
     <string name="row_conditions">측정 조건</string>
     <string name="conditions_summary">%1$s m · 습도 %2$s %% · 대기 %3$s °C · 보호창 %4$s °C</string>
     <string name="conditions_default">기본값</string>
@@ -380,4 +380,6 @@
     <string name="cond_reset">기본값</string>
     <string name="cond_invalid">표시된 범위 안의 숫자를 입력하세요.</string>
     <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
+    <string name="detail_contours">등온선</string>
+    <string name="detail_photo">사진+등온선</string>
 </resources>

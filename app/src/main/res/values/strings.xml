@@ -375,7 +375,7 @@
     <string name="detail_pixels">PIXELS</string>
     <string name="detail_smooth">SMOOTH</string>
     <string name="detail_edges">+ OUTLINES</string>
-    <string name="detail_note">How the picture is drawn: as the sensor\'s 80×60 pixels, enlarged smoothly, or enlarged with the outlines of the visible photo on top. This changes the display only: every temperature, spot, area, line and marker is read from the sensor\'s own pixels, never from the enlarged picture.</string>
+    <string name="detail_note">How the picture is drawn: the sensor\'s 80×60 pixels, enlarged smoothly, with lines of equal temperature (every 1, 2, 5 or 10 degrees) drawn on it, or the same lines over the visible photo, aligned as in the blend. This changes the display only: every temperature, spot, area, line and marker is read from the sensor\'s own pixels, never from the enlarged picture, and the lines come from the sensor\'s counts, not from the photo.</string>
     <string name="row_conditions">Measurement conditions</string>
     <string name="conditions_summary">%1$s m · %2$s %% humidity · air %3$s °C · window %4$s °C</string>
     <string name="conditions_default">standard</string>
@@ -387,4 +387,6 @@
     <string name="cond_reset">Defaults</string>
     <string name="cond_invalid">Enter numbers within the ranges shown.</string>
     <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
+    <string name="detail_contours">ISOTHERMS</string>
+    <string name="detail_photo">PHOTO + ISO</string>
 </resources>

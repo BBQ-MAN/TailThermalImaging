@@ -375,7 +375,7 @@
     <string name="detail_pixels">PÍXELES</string>
     <string name="detail_smooth">SUAVE</string>
     <string name="detail_edges">+ CONTORNOS</string>
-    <string name="detail_note">Cómo se dibuja la imagen: con los 80×60 píxeles del sensor, ampliada con suavidad, o ampliada con los contornos de la foto visible encima. Solo cambia lo que se ve: todas las temperaturas, puntos, áreas, líneas y marcas se leen de los píxeles propios del sensor, nunca de la imagen ampliada.</string>
+    <string name="detail_note">Cómo se dibuja la imagen: con los 80×60 píxeles del sensor, ampliada con suavidad, con líneas de igual temperatura (cada 1, 2, 5 o 10 grados) encima, o las mismas líneas sobre la foto visible, alineada como en la mezcla. Solo cambia lo que se ve: todas las temperaturas, puntos, áreas, líneas y marcas se leen de los píxeles propios del sensor, y las líneas salen de sus valores, no de la foto.</string>
     <string name="row_conditions">Condiciones de medición</string>
     <string name="conditions_summary">%1$s m · humedad %2$s %% · aire %3$s °C · ventana %4$s °C</string>
     <string name="conditions_default">estándar</string>
@@ -387,4 +387,6 @@
     <string name="cond_reset">Predeterminados</string>
     <string name="cond_invalid">Introduzca números dentro de los rangos indicados.</string>
     <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
+    <string name="detail_contours">ISOTERMAS</string>
+    <string name="detail_photo">FOTO + ISO</string>
 </resources>

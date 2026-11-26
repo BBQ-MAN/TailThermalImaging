@@ -182,6 +182,46 @@ class Compositor {
 
     private val blockPaint = Paint()
 
+    private var contourOut: Bitmap? = null
+    private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = android.graphics.Color.argb(170, 0, 0, 0)
+    }
+    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+
+    /**
+     * [base] (the thermal picture, already enlarged), or the frame's visible photo in its
+     * place when [withPhoto] and there is one, with [lines] drawn over it: each a set of
+     * segments in sensor pixel units and a colour. The lines come from the sensor's counts
+     * and the photo is only drawn, never read; see [Contours].
+     */
+    fun composeContours(frame: ThermalFrame, base: Bitmap, withPhoto: Boolean, lines: List<Pair<FloatArray, Int>>): Bitmap {
+        val w = base.width
+        val h = base.height
+        val out = contourOut?.takeIf { it.width == w && it.height == h }
+            ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { contourOut = it }
+        val canvas = Canvas(out)
+        val photo = if (withPhoto) frame.jpeg?.let { decode(it) } else null
+        if (photo != null) {
+            canvas.drawColor(android.graphics.Color.BLACK)
+            paint.alpha = 255
+            canvas.drawBitmap(photo, placeVisible(photo, w, h), paint)
+        } else {
+            canvas.drawBitmap(base, 0f, 0f, null)
+        }
+        val scale = w / frame.width.toFloat()
+        haloPaint.strokeWidth = 3.5f
+        linePaint.strokeWidth = 1.8f
+        for ((segments, colour) in lines) {
+            if (segments.isEmpty()) continue
+            val pts = FloatArray(segments.size) { segments[it] * scale }
+            canvas.drawLines(pts, haloPaint)
+            linePaint.color = colour
+            canvas.drawLines(pts, linePaint)
+        }
+        return out
+    }
+
     private var smoothOut: Bitmap? = null
     private var edgeLayer: Bitmap? = null
     private var edgeOut: Bitmap? = null
@@ -210,7 +250,7 @@ class Compositor {
      *
      * This is a display aid and nothing more; it does not feed any reading. Outlining
      * with a Sobel filter and adding light lines is a plain image operation, but it is
-     * close to what FLIR sells as MSX, which is patented; see docs/plus/decisions.md D-17
+     * close to what FLIR sells as MSX, which is patented; see docs/plus/decisions.md D-22
      * before putting this in anything that is distributed.
      */
     fun composeEdges(frame: ThermalFrame, base: Bitmap): Bitmap? {

@@ -373,7 +373,7 @@
     <string name="detail_pixels">PIXEL</string>
     <string name="detail_smooth">GLATT</string>
     <string name="detail_edges">+ KONTUREN</string>
-    <string name="detail_note">Wie das Bild gezeichnet wird: als 80×60-Pixel des Sensors, glatt vergrößert oder vergrößert mit den Konturen des sichtbaren Fotos darüber. Das ändert nur die Anzeige: Alle Temperaturen, Messpunkte, Bereiche, Linien und Markierungen werden aus den eigenen Pixeln des Sensors gelesen, nie aus dem vergrößerten Bild.</string>
+    <string name="detail_note">Wie das Bild gezeichnet wird: als 80×60-Pixel des Sensors, glatt vergrößert, mit Linien gleicher Temperatur (alle 1, 2, 5 oder 10 Grad) darauf, oder dieselben Linien über dem sichtbaren Foto, wie bei der Überblendung ausgerichtet. Das ändert nur die Anzeige: Alle Temperaturen, Messpunkte, Bereiche, Linien und Markierungen werden aus den eigenen Pixeln des Sensors gelesen, und die Linien stammen aus seinen Werten, nicht aus dem Foto.</string>
     <string name="row_conditions">Messbedingungen</string>
     <string name="conditions_summary">%1$s m · %2$s %% Feuchte · Luft %3$s °C · Fenster %4$s °C</string>
     <string name="conditions_default">Standard</string>
@@ -385,4 +385,6 @@
     <string name="cond_reset">Standard</string>
     <string name="cond_invalid">Zahlen innerhalb der angezeigten Bereiche eingeben.</string>
     <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
+    <string name="detail_contours">ISOTHERMEN</string>
+    <string name="detail_photo">FOTO + ISO</string>
 </resources>

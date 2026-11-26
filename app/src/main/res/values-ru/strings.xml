@@ -375,7 +375,7 @@
     <string name="detail_pixels">ПИКСЕЛИ</string>
     <string name="detail_smooth">ГЛАДКО</string>
     <string name="detail_edges">+ КОНТУРЫ</string>
-    <string name="detail_note">Как рисуется изображение: пикселями датчика 80×60, плавно увеличенным или увеличенным с контурами видимого снимка сверху. Меняется только отображение: все температуры, точки, области, линия и метки считываются с собственных пикселей датчика, а не с увеличенного изображения.</string>
+    <string name="detail_note">Как рисуется изображение: пикселями датчика 80×60, плавно увеличенным, с линиями равной температуры (через 1, 2, 5 или 10 градусов) или теми же линиями поверх видимого снимка, выровненного как при смешивании. Меняется только отображение: все температуры, точки, области, линия и метки считываются с собственных пикселей датчика, а линии строятся по его отсчётам, а не по снимку.</string>
     <string name="row_conditions">Условия измерения</string>
     <string name="conditions_summary">%1$s м · влажность %2$s %% · воздух %3$s °C · окно %4$s °C</string>
     <string name="conditions_default">стандарт</string>
@@ -387,4 +387,6 @@
     <string name="cond_reset">По умолчанию</string>
     <string name="cond_invalid">Введите числа в указанных пределах.</string>
     <string name="card_conditions">%1$s м · %2$s %% · %3$s °C</string>
+    <string name="detail_contours">ИЗОТЕРМЫ</string>
+    <string name="detail_photo">ФОТО + ИЗО</string>
 </resources>

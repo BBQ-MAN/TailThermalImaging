@@ -20,7 +20,22 @@ package com.fluxfilament.thermalcam
 import kotlin.math.abs
 
 /** How the picture on screen is drawn from the 80x60 sensor image. Display only; see [Smoothing]. */
-enum class DetailMode { PIXELS, SMOOTH, EDGES }
+enum class DetailMode {
+    PIXELS,
+    SMOOTH,
+
+    /** Smooth, with lines of equal temperature drawn from the sensor's counts ([Contours]). */
+    CONTOURS,
+
+    /** The visible photo, aligned as in the blend, with the same lines over it. */
+    PHOTO_CONTOURS,
+
+    /**
+     * The visible photo's own outlines laid over the thermal colours. Debug builds only: it
+     * does what FLIR's patented MSX does, see docs/plus/msx-patent-review.md and decisions D-22.
+     */
+    EDGES,
+}
 
 /**
  * Making the 80x60 picture nicer to look at: a smooth enlargement, and the outlines

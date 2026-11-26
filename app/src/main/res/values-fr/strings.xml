@@ -375,7 +375,7 @@
     <string name="detail_pixels">PIXELS</string>
     <string name="detail_smooth">LISSÉ</string>
     <string name="detail_edges">+ CONTOURS</string>
-    <string name="detail_note">Comment l\'image est dessinée : avec les 80×60 pixels du capteur, agrandie en douceur, ou agrandie avec les contours de la photo visible par-dessus. Cela ne change que l\'affichage : toutes les températures, points, zones, lignes et repères sont lus sur les pixels propres du capteur, jamais sur l\'image agrandie.</string>
+    <string name="detail_note">Comment l\'image est dessinée : avec les 80×60 pixels du capteur, agrandie en douceur, avec des lignes de même température (tous les 1, 2, 5 ou 10 degrés) dessus, ou les mêmes lignes sur la photo visible, alignée comme dans le mélange. Cela ne change que l\'affichage : toutes les températures, points, zones, lignes et repères sont lus sur les pixels propres du capteur, et les lignes viennent de ses valeurs, pas de la photo.</string>
     <string name="row_conditions">Conditions de mesure</string>
     <string name="conditions_summary">%1$s m · humidité %2$s %% · air %3$s °C · fenêtre %4$s °C</string>
     <string name="conditions_default">standard</string>
@@ -387,4 +387,6 @@
     <string name="cond_reset">Par défaut</string>
     <string name="cond_invalid">Saisissez des nombres dans les plages indiquées.</string>
     <string name="card_conditions">%1$s m · %2$s %% · %3$s °C</string>
+    <string name="detail_contours">ISOTHERMES</string>
+    <string name="detail_photo">PHOTO + ISO</string>
 </resources>
