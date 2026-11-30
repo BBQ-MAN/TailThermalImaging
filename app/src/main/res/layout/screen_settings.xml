@@ -60,11 +60,27 @@
             android:orientation="vertical"
             android:paddingBottom="40dp">
 
+            <!-- App name and the camera it is for, then where the code comes from. -->
+            <TextView
+                android:id="@+id/aboutBrand"
+                style="@style/Ff.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:maxLines="3" />
+
+            <TextView
+                style="@style/Ff.RowSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/about_based_on" />
+
             <TextView
                 style="@style/Ff.Eyebrow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="20dp"
                 android:paddingBottom="8dp"
                 android:text="@string/section_image" />
 

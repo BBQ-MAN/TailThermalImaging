@@ -28,6 +28,9 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.StyleSpan
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.hardware.usb.UsbDevice
@@ -700,6 +703,7 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         geometryView = findViewById(R.id.geometryView)
         thermalView = findViewById(R.id.thermalView)
         emptyHint = findViewById(R.id.emptyHint)
+        findViewById<TextView>(R.id.aboutBrand).text = brandLine()
         // In the no-access case the hint is also the way to ask again.
         emptyHint.setOnClickListener { findFlirDevice()?.let { requestPermissionOrStart(it) } }
         flashView = findViewById(R.id.flashView)
@@ -2841,8 +2845,16 @@ class MainActivity : Activity(), FlirOneCamera.Listener {
         }
         emptyHint.visibility = if (text == null) View.GONE else View.VISIBLE
         emptyHint.isClickable = diagnosis == EmptyDiagnosis.NO_PERMISSION
-        if (text != null) emptyHint.setText(text)
+        if (text != null) {
+            // Name and target camera on top of the diagnosis, so the first screen says what the app is.
+            val brand = brandLine()
+            emptyHint.text = SpannableStringBuilder("$brand\n${getString(text)}").apply {
+                setSpan(StyleSpan(Typeface.BOLD), 0, brand.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
     }
+
+    private fun brandLine() = getString(R.string.brand_line, getString(R.string.app_name), getString(R.string.app_tagline))
 
     private fun showStale(stale: Boolean) {
         thermalView.stale = stale

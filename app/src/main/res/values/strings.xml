@@ -8,7 +8,10 @@
 <resources>
     <!-- Which language numbers and dates are formatted for: the one these strings are in. -->
     <string name="number_locale" translatable="false">en</string>
-    <string name="app_name">Kelvinscope+</string>
+    <string name="app_name">TailThermalImaging</string>
+    <string name="app_tagline" translatable="false">for FLIR ONE</string>
+    <string name="brand_line" translatable="false">%1$s · %2$s</string>
+    <string name="about_based_on">Modified version of Kelvinscope (fluxfilament, GPL-3.0)</string>
     <string name="thermal_view_description">Live thermal image</string>
 
     <!-- live screen -->
@@ -392,7 +395,7 @@
     <string name="lan_copy">COPY ADDRESS</string>
     <string name="lan_share">SHARE…</string>
     <string name="lan_copied">Address copied</string>
-    <string name="lan_share_subject">Kelvinscope+ live thermal view</string>
+    <string name="lan_share_subject">TailThermalImaging live thermal view</string>
     <string name="lan_notif_title">LAN viewer running</string>
     <string name="lan_notif_channel">LAN viewer</string>
     <string name="lan_action_copy">Copy address</string>

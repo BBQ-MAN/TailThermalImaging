@@ -6,7 +6,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Which language numbers and dates are formatted for: the one these strings are in. -->
     <string name="number_locale" translatable="false" tools:ignore="Untranslatable">fr</string>
-    <string name="app_name">Kelvinscope+</string>
+    <string name="app_name">TailThermalImaging</string>
+    <string name="about_based_on">Version modifiée de Kelvinscope (fluxfilament, GPL-3.0)</string>
     <string name="thermal_view_description">Image thermique en direct</string>
 
     <!-- live screen -->
@@ -392,7 +393,7 @@
     <string name="lan_copy">COPIER</string>
     <string name="lan_share">PARTAGER…</string>
     <string name="lan_copied">Adresse copiée</string>
-    <string name="lan_share_subject">Kelvinscope+ vue thermique en direct</string>
+    <string name="lan_share_subject">TailThermalImaging vue thermique en direct</string>
     <string name="lan_notif_title">Visionneuse réseau active</string>
     <string name="lan_notif_channel">Visionneuse réseau</string>
     <string name="lan_action_copy">Copier</string>

@@ -1,10 +1,15 @@
-# Kelvinscope+ — a fork of Kelvinscope for FLIR ONE
+# 꼬리열화상 TailThermalImaging — for FLIR ONE
 
-> **Kelvinscope+** is a fork of [fluxfilament/kelvinscope](https://github.com/fluxfilament/kelvinscope)
-> 0.3.0 by BBQ-MAN (GPL-3.0, like upstream; see NOTICE). It installs beside the original
+![꼬리열화상 TailThermalImaging](docs/plus/images/readme-hero.png)
+
+> **꼬리열화상 / TailThermalImaging** is a modified version of [Kelvinscope](https://github.com/fluxfilament/kelvinscope)
+> 0.3.0 (fluxfilament, GPL-3.0) by BBQ-MAN, GPL-3.0 like upstream; see NOTICE. It installs beside the original
 > (`kr.bbqman.kelvinscope`) and adds a Korean interface, elliptical measurement areas with
 > their own emissivity and names, re-analysis of saved snapshots, and an **optional LAN viewer**.
 > What changed and why: `docs/plus/decisions.md` and `docs/plus/progress.md`.
+>
+> FLIR와 FLIR ONE은 Teledyne FLIR의 상표이며, 이 앱은 제조사와 무관한 개인 프로젝트입니다.
+> (FLIR and FLIR ONE are trademarks of Teledyne FLIR; this app is a personal project, not affiliated with the manufacturer. "FLIR ONE" only names the camera the app works with.)
 >
 > **This fork does not keep upstream's "no network" rule.** The LAN viewer is off by default;
 > when switched on in Settings it opens a small HTTP server on the phone's Wi-Fi address so a

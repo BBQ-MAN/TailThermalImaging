@@ -7,6 +7,8 @@
     without touching a single layout: only these values change.
 -->
 <resources>
+    <!-- The flat navy of the launcher icon picture (tools/plus/make_icons.py). -->
+    <color name="ic_launcher_background">#13192D</color>
     <color name="ff_bg">#211B15</color>
     <color name="ff_surface">#2A231B</color>
     <color name="ff_text">#EFE7D8</color>

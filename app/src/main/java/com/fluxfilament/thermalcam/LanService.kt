@@ -146,11 +146,11 @@ object LanNotification {
         )
         // Without the address on a locked screen: it holds the session's token.
         val publicVersion = Notification.Builder(context, LanService.CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_lan)
             .setContentTitle(context.getString(R.string.lan_notif_title))
             .build()
         val builder = Notification.Builder(context, LanService.CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_lan)
             .setContentTitle(context.getString(R.string.lan_notif_title))
             .setContentText(url ?: "")
             .setStyle(Notification.BigTextStyle().bigText(url ?: ""))
