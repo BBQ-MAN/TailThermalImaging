@@ -18,6 +18,15 @@
 > in the address each time, answers only the same subnet, is not encrypted, keeps running in the background under a foreground-service notification
 > (copy address / share / turn off), and stops by itself after a set time without a connection. Details and the threat model: `docs/plus/decisions.md` D-13.
 
+## 주요 화면 / Screenshots
+
+녹화 장면 재생(LEPTON playback)으로 찍은 화면이며, 실제 카메라 화면도 구성은 같다. (Shot with the debug recorded-scene source.)
+
+<table>
+<tr><td align="center"><img src="docs/plus/shots/m1-live-ko-light.png" width="240" alt="실시간 측정 — 원형·사각 영역별 최대/평균/최소, 영역별 방사율"><br><sub>실시간 측정 — 원형·사각 영역별 최대/평균/최소, 영역별 방사율</sub></td><td align="center"><img src="docs/plus/shots/r2-live-ko-light.png" width="240" alt="사진+등온선 겹치기"><br><sub>사진+등온선 겹치기</sub></td><td align="center"><img src="docs/plus/shots/m3-review.png" width="240" alt="촬영 후 재분석"><br><sub>촬영 후 재분석</sub></td></tr>
+<tr><td align="center"><img src="docs/plus/shots/r3-conditions-dialog-ko-light.png" width="240" alt="측정 조건 — 거리·습도·대기·보호창 온도"><br><sub>측정 조건 — 거리·습도·대기·보호창 온도</sub></td><td align="center"><img src="docs/plus/shots/m4-lan-page-ko.png" width="240" alt="LAN 뷰어 — 아이폰·맥 브라우저로 보기"><br><sub>LAN 뷰어 — 아이폰·맥 브라우저로 보기</sub></td><td align="center"><img src="docs/plus/shots/brand-first-screen.png" width="240" alt="첫 화면 — 꼬리열화상 · for FLIR ONE"><br><sub>첫 화면 — 꼬리열화상 · for FLIR ONE</sub></td></tr>
+</table>
+
 The text below is upstream's README; where it says "no network" or "one permission", read the
 note above.
 
